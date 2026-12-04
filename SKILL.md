@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, in the Weby Studio look and presented by Weby Studio. Nothing is uploaded.
+description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, in the Digital School look (digitalschool.cz) and presented by Digital School. Nothing is uploaded.
 argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex] [--lang cs|en] [--gender m|f]
 ---
 
@@ -35,7 +35,7 @@ It reads two sources:
    ```
 
    - Big histories take a minute or two (about 2 minutes for 30 GB). Run it in the background if your harness allows, and tell them it's scanning.
-   - `--lang cs` (default) or `--lang en` sets the starting language. The page has a CZ/EN switch on the cover (like webystudio.cz), and `?lang=en` on the URL works too. Czech copy avoids gendered verbs; the few gendered nouns (personality names) are guessed from the first name, override with `--gender m|f` or `?rod=m|f`.
+   - `--lang cs` (default) or `--lang en` sets the starting language. The page has a CZ/EN switch on the cover (a segmented pill like digitalschool.cz), and `?lang=en` on the URL works too. Czech copy avoids gendered verbs; the few gendered nouns (personality names) are guessed from the first name, override with `--gender m|f` or `?rod=m|f`.
    - `--no-open` skips opening the browser. `--out <dir>` changes where files go (default `~/claude-wrapped/`).
    - `--year 2025` builds an earlier year if their history reaches back that far.
    - If it exits saying there's no history, they've barely used Claude Code on this computer. If they mostly use the Claude app, walk them through the export: on claude.ai or Claude Desktop, Settings > Privacy > Export data. Anthropic emails a download link that expires after 24 hours and isn't available from the phone apps. On Team and Enterprise plans an owner may have to allow it. Then run again with `--chat`.
@@ -65,8 +65,8 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 - `scripts/scan-worker.mjs`: parses Claude Code transcripts (models, tools, skills, slash commands, MCP, languages, use cases, receipts, active time).
 - `scripts/chat-export.mjs`: reads the claude.ai export (zip, folder, or `conversations.json`) into the same shape.
 - `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts).
-- `assets/template.html`: the story player, music engine, and share card, styled like webystudio.cz (Inter, canvas/paper/ink + one orange rgb(204,59,3), pill buttons, 20 px cards, window motif). The data and the Weby Studio logos are inlined into it, so the output is one self-contained HTML file.
-- `assets/ws-mark.svg`, `assets/ws-logo-on-{light,dark,accent}.svg`: the Weby Studio window mark and "Weby Studio." lockup (from webovky-CZ `src/components/Logo.tsx` and the navbar). Don't recolor beyond these variants.
+- `assets/template.html`: the story player, music engine, and share card, styled like digitalschool.cz (Inter Tight light headings with a grey second part and an orange-to-pink gradient word, Azeret Mono eyebrows with a pulsing orange dot, 5×7 dot digits for big numbers, glass widgets with outline circle icons and a black ↗ button, course gradients for colour slides, studio grey background, black pill buttons). The data and the Digital School icon are inlined into it, so the output is one self-contained HTML file.
+- `assets/ds-ikona.png`: the Digital School app icon (orange folder), shown next to the "digital school" wordmark set in Inter Tight 400. Taken from the live site (`navrh-glass-koncept/img/ds-ikona.png`). Don't recolor it.
 
 ## Estimates
 

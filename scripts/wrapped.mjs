@@ -381,11 +381,7 @@ const tpl = fs.readFileSync(path.join(SKILL, 'assets', 'template.html'), 'utf8')
 const b64 = f => fs.readFileSync(path.join(SKILL, 'assets', f)).toString('base64');
 const html = tpl
   .replace('/*__WRAPPED_DATA__*/null', JSON.stringify(data).replace(/</g, '\\u003c'))
-  .replaceAll('__WS_MARK_SVG__', fs.readFileSync(path.join(SKILL, 'assets', 'ws-mark.svg'), 'utf8').trim())
-  .replaceAll('__WS_MARK__', 'data:image/svg+xml;base64,' + b64('ws-mark.svg'))
-  .replaceAll('__WS_LOGO_DARK__', 'data:image/svg+xml;base64,' + b64('ws-logo-on-dark.svg'))
-  .replaceAll('__WS_LOGO_LIGHT__', 'data:image/svg+xml;base64,' + b64('ws-logo-on-light.svg'))
-  .replaceAll('__WS_LOGO_ACCENT__', 'data:image/svg+xml;base64,' + b64('ws-logo-on-accent.svg'));
+  .replaceAll('__DS_ICON__', 'data:image/png;base64,' + b64('ds-ikona.png'));
 const htmlPath = path.join(OUT_DIR, `claude-wrapped-${YEAR}.html`);
 fs.writeFileSync(htmlPath, html);
 

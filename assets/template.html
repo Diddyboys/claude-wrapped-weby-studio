@@ -3,218 +3,247 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Claude Wrapped · Weby Studio</title>
-<link rel="icon" href="__WS_MARK__">
+<title>Claude Wrapped · Digital School</title>
+<link rel="icon" href="__DS_ICON__">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+/* Digital School: tokeny z digitalschool.cz (navrh-glass-koncept/_src/style.css + v20.css) */
 :root{
-  --primary:#CC3B03; --primary2:#FF9A4D; --ink:#171717; --grey:#6B6B6B; --subtle:#6F6F6F;
-  --canvas:#FAFAF9; --paper:#FFFFFF; --mist:#F4F4F2; --divider:rgba(23,23,23,.10);
-  --orange:#CC3B03; --cream:#FAFAF9; --lime:#CC3B03;
-  --display:"Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --mono:"Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --script:"Caveat", cursive;
-  --shadow-card:0 6.6cqw 15.4cqw -7.2cqw rgba(23,23,23,.45);
-  --shadow-soft:0 4.6cqw 10cqw -6cqw rgba(23,23,23,.35);
+  --bg:#E7E7E9; --bg2:#F3F3F4; --ink:#0B0B0C; --ink2:#5E5E64; --ink3:#9A9AA0; --line:rgba(11,11,12,.09); --o:#FF7021;
+  --primary:#FF7021; --primary2:#FF3D6E; --grey:#5E5E64; --subtle:#7A7A80; --divider:rgba(11,11,12,.09);
+  --display:"Inter Tight",-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
+  --mono:"Azeret Mono",ui-monospace,monospace;
+  --g-web:linear-gradient(150deg,#FFB27A 0%,#FF7021 28%,#FF3D6E 58%,#6B3CF0 100%);
+  --g-mkt:linear-gradient(150deg,#F2FA9A 0%,#C8EC4A 35%,#56C96A 75%,#1F9A6B 100%);
+  --g-int:linear-gradient(160deg,#FFF3C9 0%,#F4D27A 35%,#C99A3B 72%,#5C4317 100%);
+  --g-ai:linear-gradient(150deg,#D9F1F7 0%,#8FD3E8 30%,#3D8BD8 70%,#22356E 100%);
+  --g-graf:linear-gradient(150deg,#FFC2F0 0%,#FF4FD8 35%,#C3139F 70%,#4B0A55 100%);
+  --g-kw:linear-gradient(90deg,#FF7021,#FF3D6E);
+  --studio:radial-gradient(120% 80% at 50% 0%,#F7F7F8 0%,#E9E9EB 55%,#DCDCDF 100%);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.86),rgba(255,255,255,.56));
+  --glass-d:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --r:5.7cqw;
+  --shadow-soft:0 5cqw 9cqw -7cqw rgba(11,11,12,.35);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#EDEDEB;color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--display);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body{display:grid;place-items:center;transition:background .8s ease}
-#backdrop{position:fixed;inset:-10%;filter:blur(90px);opacity:.22;transition:background .8s ease;z-index:0}
-.stage{position:relative;z-index:1;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:22px;overflow:clip;border:1px solid var(--divider);box-shadow:0 26px 60px -28px rgba(23,23,23,.45);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#backdrop{position:fixed;inset:-10%;filter:blur(100px);opacity:.16;transition:background .8s ease;z-index:0}
+.stage{position:relative;z-index:1;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:25px;overflow:clip;border:1px solid rgba(255,255,255,.7);box-shadow:0 30px 60px -30px rgba(11,11,12,.45),inset 0 1px 0 rgba(255,255,255,.9);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 @media (max-width:640px),(max-height:520px){.stage{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0;border:0}}
 .grain{display:none}
-/* chrome = navbar webu */
+/* lišta = navigace webu */
 .bars{position:absolute;top:2.4cqw;left:4cqw;right:4cqw;display:flex;gap:.9cqw;z-index:50}
-.bar{flex:1;height:.55cqw;min-height:2px;border-radius:9px;background:currentColor;opacity:1;position:relative;overflow:hidden}
-.bar::before{content:"";position:absolute;inset:0;background:var(--slide-bg,#fff);opacity:.82}
+.bar{flex:1;height:.55cqw;min-height:2px;border-radius:9px;background:currentColor;position:relative;overflow:hidden}
+.bar::before{content:"";position:absolute;inset:0;background:var(--slide-bg,#fff);opacity:.8}
 .bar i{position:relative;display:block;height:100%;width:0;background:currentColor;border-radius:9px}
 .chrome{position:absolute;top:5.4cqw;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;z-index:50}
-.chrome #brandline{display:flex;align-items:center;gap:2cqw;font:600 4.6cqw/1 var(--display);letter-spacing:-.02em}
-.chrome #brandline svg{width:7.4cqw;height:7.4cqw}
-.dark-ui #brandline svg rect{fill:#FAFAF9}.dark-ui #brandline svg path:last-of-type{stroke:#171717}.dark-ui #brandline svg path:first-of-type{stroke:rgba(23,23,23,.25)}.dark-ui #brandline svg circle:not(:first-of-type){fill:rgba(23,23,23,.45)}
-.chrome #brandline b{font-weight:600;color:var(--primary)}
-.dark-ui .chrome #brandline b{color:#FF7A3D}
-.chrome .btns{display:flex;gap:.6cqw;padding:.8cqw;border-radius:99cqw;border:1px solid var(--divider);background:rgba(23,23,23,.04)}
-.dark-ui .chrome .btns{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
-.chrome button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;transition:background .2s}
-.chrome button:first-child{background:#fff;box-shadow:0 .4cqw 1.2cqw -.4cqw rgba(23,23,23,.3);color:var(--ink)}
-.dark-ui .chrome button:first-child{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
-.chrome button svg{width:3.6cqw;height:3.6cqw;fill:currentColor}
+#brandline,.dsb{display:flex;align-items:center;gap:2cqw;font:400 4.8cqw/1 var(--display);letter-spacing:-.05em}
+#brandline img,.dsb img{width:7.6cqw;height:7.6cqw;display:block;filter:drop-shadow(0 1cqw 1.6cqw rgba(255,112,33,.35))}
+.chrome .btns{display:flex;gap:.6cqw;padding:.8cqw;border-radius:99cqw;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.dark-ui .chrome .btns{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.1)}
+.chrome button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;transition:background .3s}
+.chrome button:first-child{background:var(--ink);color:#fff}
+.dark-ui .chrome button:first-child{background:#fff;color:var(--ink)}
+.chrome button svg{width:3.4cqw;height:3.4cqw;fill:currentColor}
 .tapzone{position:absolute;top:14cqw;bottom:0;z-index:30}
 .tapzone.prev{left:0;width:30%}.tapzone.next{right:0;width:70%}
-.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(23,23,23,.15);background:#fff;color:#171717;font-size:22px;cursor:pointer;transition:transform .3s,border-color .3s}
-.nav:hover{border-color:rgba(23,23,23,.4);transform:translateY(calc(-50% - 2px))}
+.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink);font-size:22px;cursor:pointer;transition:transform .4s var(--ease),background .3s,color .3s}
+.nav:hover{background:var(--ink);color:#fff;transform:translateY(calc(-50% - 2px))}
 @media (max-width:900px){.nav{display:none}}
-/* slides */
-.slide{position:absolute;inset:0;padding:19cqw 6.2cqw 8cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transition:opacity .45s ease}
+/* slajdy */
+.slide{position:absolute;inset:0;padding:19cqw 6.2cqw 8cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transition:opacity .5s ease}
 .slide.active{opacity:1;pointer-events:auto}
-.slide .glow{position:absolute;left:-10%;right:-10%;top:0;height:78cqh;pointer-events:none;background:radial-gradient(58% 46% at 50% 18%, rgba(255,154,77,.32), rgba(255,154,77,0) 72%)}
-.slide.dark .glow{background:radial-gradient(60% 44% at 50% 12%, rgba(204,59,3,.42), rgba(204,59,3,0) 72%)}
+.slide .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 34% at 50% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
+.slide.dark .glow{background:radial-gradient(55% 32% at 18% 6%,rgba(255,112,33,.34),transparent 72%),radial-gradient(55% 34% at 92% 16%,rgba(107,60,240,.32),transparent 72%),radial-gradient(60% 30% at 50% 100%,rgba(255,61,110,.16),transparent 72%)}
+.slide.grad .glow{background:radial-gradient(80% 40% at 20% 0%,rgba(255,255,255,.28),transparent 70%)}
 .slide .shapes{display:none}
 .slide .content{position:relative;z-index:2;display:flex;flex-direction:column;height:100%}
-.center{text-align:center;align-items:center}
+.center{text-align:left;align-items:flex-start}
 .a{opacity:0}
-.active .a{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
-.active .pop{animation:pop .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
-.active .slideL{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+.active .a{animation:rise 1s var(--ease) both;animation-delay:var(--d,0s)}
+.active .pop{animation:pop .9s var(--ease) both;animation-delay:var(--d,0s)}
+.active .slideL{animation:rise 1s var(--ease) both;animation-delay:var(--d,0s)}
 .active .fade{animation:fadein 1.2s ease both;animation-delay:var(--d,0s)}
-@keyframes rise{from{opacity:0;transform:translateY(4cqw);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
-@keyframes pop{from{opacity:0;transform:translateY(3cqw) scale(.96)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(4.4cqw);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pop{from{opacity:0;transform:translateY(3cqw) scale(.96);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes blink{50%{opacity:0}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4cqw)}}
+@keyframes ds-float{0%,100%{translate:0 0}50%{translate:0 -1.3cqw}}
+@keyframes ds-pulse{0%{box-shadow:0 0 0 0 rgba(255,112,33,.45)}100%{box-shadow:0 0 0 1.9cqw rgba(255,112,33,0)}}
+@keyframes ds-shine{0%{background-position:-120% 0}60%,100%{background-position:220% 0}}
 /* typografie webu */
-.eb{display:block;font:700 6.9cqw/1.35 var(--script);color:var(--primary)}
-.dark .eb{color:#FF7A3D}
-.hd{font-weight:600;font-size:10.6cqw;line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
-.hd.sm{font-size:8.2cqw;line-height:1.1;letter-spacing:-.035em}
-.hd .o{color:var(--primary)}
-.dark .hd .o{color:#FF7A3D}
-.lead{font-size:4.1cqw;line-height:1.6;color:var(--grey);letter-spacing:-.01em;text-wrap:balance}
-.dark .lead{color:rgba(255,255,255,.6)}
-.lead b{color:var(--ink);font-weight:600}.dark .lead b{color:#fff}
-.script{font:700 8.4cqw/1.2 var(--script);color:var(--primary)}
-.dark .script{color:#FF7A3D}
-.fog{font-weight:600;line-height:.95;letter-spacing:-.05em;color:rgba(23,23,23,.45);text-shadow:0 .5cqw 2.6cqw rgba(23,23,23,.07);-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 70%,transparent 100%);font-variant-numeric:tabular-nums;white-space:nowrap}
-.dark .fog{color:rgba(255,255,255,.55);text-shadow:none}
-.meta{font-size:2.7cqw;line-height:1.2;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
-.dark .meta{color:rgba(255,255,255,.5)}
-.foot{font-size:2.7cqw;line-height:1.5;color:var(--subtle);margin-top:3cqw;text-wrap:pretty}
-.dark .foot{color:rgba(255,255,255,.45)}
-.small{font-size:3cqw;line-height:1.45;color:var(--grey)}
-.dark .small{color:rgba(255,255,255,.55)}
+.eb{display:inline-flex;align-items:center;gap:2cqw;font:400 2.6cqw/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.eb i{flex:none;width:1.3cqw;height:1.3cqw;border-radius:50%;background:var(--o);box-shadow:0 0 0 .8cqw rgba(255,112,33,.18);animation:ds-pulse 2.4s ease-out infinite}
+.dark .eb{color:rgba(255,255,255,.72)}
+.grad .eb i{background:#fff;animation:none;box-shadow:0 0 0 .8cqw rgba(255,255,255,.25)}
+.hd{font-weight:300;font-size:10.6cqw;line-height:.98;letter-spacing:-.055em;text-wrap:balance}
+.hd.sm{font-size:8.4cqw;line-height:1.02;letter-spacing:-.05em}
+.hd .o{color:var(--ink3)}
+.dark .hd .o{color:rgba(255,255,255,.5)}
+.kw,.hd .o.kw{color:transparent;background:var(--g-kw);-webkit-background-clip:text;background-clip:text;padding-right:.04em}
+.dark .kw,.dark .hd .o.kw{background-image:linear-gradient(90deg,#FFB27A,#FF7021 45%,#FF3D6E)}
+.grad .kw,.grad .hd .o.kw,.grad .hd .o{background:none;color:rgba(255,255,255,.62);-webkit-text-fill-color:currentColor}
+.lead{font-size:4cqw;line-height:1.45;color:var(--ink2);letter-spacing:-.01em;text-wrap:balance}
+.dark .lead{color:rgba(255,255,255,.68)}
+.lead b{color:var(--ink);font-weight:500}.dark .lead b{color:#fff}
+.script{font:300 6.6cqw/1.1 var(--display);letter-spacing:-.05em;color:var(--ink3)}
+.dark .script{color:rgba(255,255,255,.6)}
+.fog{font-weight:300;line-height:.92;letter-spacing:-.055em;color:var(--ink);white-space:nowrap}
+.dark .fog{color:#fff}
+.fog .g2{color:var(--ink3)}.dark .fog .g2{color:rgba(255,255,255,.5)}
+.meta{font:400 2.5cqw/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.dark .meta{color:rgba(255,255,255,.6)}
+.foot{font-size:2.7cqw;line-height:1.5;color:var(--ink2);margin-top:3cqw;text-wrap:pretty}
+.dark .foot{color:rgba(255,255,255,.6)}
+.small{font-size:3cqw;line-height:1.45;color:var(--ink2)}
+.dark .small{color:rgba(255,255,255,.6)}
 .spacer{flex:1}
 .mt1{margin-top:2cqw}.mt2{margin-top:4cqw}.mt3{margin-top:6.2cqw}
-/* karty = notifikace / skleněné karty z hero */
-.card{position:relative;border-radius:5.6cqw;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow-card)}
-.dark .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);box-shadow:none}
-.stack{position:relative}
-.stack::before{content:"";position:absolute;left:3cqw;right:3cqw;bottom:-2cqw;top:4cqw;border-radius:5.6cqw;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.5);box-shadow:0 3cqw 6.6cqw -4.6cqw rgba(23,23,23,.45)}
-.dark .stack::before{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.06);box-shadow:none}
-.notif{display:flex;align-items:center;gap:3.6cqw;padding:4cqw;text-align:left}
+/* tečková čísla (dotdigits.js z webu) */
+.dgw{display:inline-flex;align-items:flex-end;gap:.1em;white-space:nowrap;vertical-align:baseline}
+.dg{height:.73em;display:block;flex:none;fill:currentColor}
+.dgs{display:inline-block;width:.22em}
+.dgw .nd{font-family:var(--display);font-weight:400;letter-spacing:-.02em;font-size:.6em;margin:0 .12em;line-height:1}
+/* karty = widgety webu (sklo, zaoblení 25 px) */
+.card{position:relative;border-radius:var(--r);border:1px solid rgba(255,255,255,.8);background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6cqw 10cqw -8cqw rgba(11,11,12,.32)}
+.dark .card{background:var(--glass-d);border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:#fff}
+.stack{position:relative;animation:ds-float 6.5s ease-in-out infinite}
+.stack::before{content:"";position:absolute;left:3.4cqw;right:3.4cqw;bottom:-2cqw;top:4cqw;border-radius:var(--r);border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.42)}
+.dark .stack::before{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.notif{display:flex;align-items:center;gap:3.4cqw;padding:3.8cqw 3.8cqw 3.8cqw 4cqw;text-align:left}
 .notif .tx{min-width:0;flex:1}
-.notif .mt{display:flex;align-items:center;gap:1.4cqw;font-size:2.7cqw;color:var(--subtle)}
-.notif .mt span:first-child{font-weight:500;text-transform:uppercase;letter-spacing:.08em}
-.notif .mt i{width:1cqw;height:1cqw;border-radius:50%;background:rgba(204,59,3,.6)}
-.notif .tt{display:block;margin-top:.4cqw;font-weight:600;font-size:4cqw;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.notif .ot{display:block;font-weight:500;font-size:3.5cqw;line-height:1.35;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dark .notif .ot{color:#FF7A3D}.dark .notif .mt{color:rgba(255,255,255,.5)}
-.ai{flex:none;display:grid;place-items:center;width:11.3cqw;height:11.3cqw;border-radius:3.3cqw;color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary2));box-shadow:0 1.6cqw 3.6cqw -1.6cqw rgba(251,78,12,.9)}
-.ai svg{width:5.6cqw;height:5.6cqw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ai.sm{width:9.2cqw;height:9.2cqw;border-radius:2.6cqw}.ai.sm svg{width:4.6cqw;height:4.6cqw}
-.ai.n{font-weight:600;font-size:4.2cqw;letter-spacing:-.02em}
-.ai.mute{background:rgba(23,23,23,.06);color:var(--ink);box-shadow:none}
-.dark .ai.mute{background:rgba(255,255,255,.08);color:#fff}
-/* statistiky = karty z telefonu v hero */
+.notif .mt{display:flex;align-items:center;gap:1.4cqw;font:400 2.3cqw/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.notif .mt i{width:.9cqw;height:.9cqw;border-radius:50%;background:var(--ink3)}
+.notif .tt{display:block;margin-top:.8cqw;font-weight:400;font-size:4.2cqw;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif .ot{display:block;margin-top:.3cqw;font-weight:400;font-size:3.2cqw;line-height:1.35;color:var(--o);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dark .notif .ot{color:#FFB27A}.grad .notif .ot{color:rgba(255,255,255,.8)}.dark .notif .mt{color:rgba(255,255,255,.62)}.dark .notif .mt i{background:rgba(255,255,255,.5)}
+/* ikony = kroužek s čárovou ikonou (.ico z webu), zvýrazněná = přechod kurzu */
+.ai{flex:none;display:grid;place-items:center;width:11.3cqw;height:11.3cqw;border-radius:50%;color:var(--ink);border:1px solid rgba(11,11,12,.16);background:rgba(255,255,255,.5)}
+.ai svg{width:4.8cqw;height:4.8cqw;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ai.hi{border:0;color:#fff;background:var(--g-web);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2cqw 4cqw -2cqw rgba(255,61,110,.7)}
+.ai.sm{width:9.2cqw;height:9.2cqw}.ai.sm svg{width:4cqw;height:4cqw}
+.ai.n{font:400 3.4cqw/1 var(--mono);letter-spacing:0}
+.dark .ai{color:#fff;border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.08)}
+.dark .ai.hi{background:var(--g-web);border:0}
+.grad .ai.hi{background:#fff;color:var(--ink);box-shadow:none}
+.go{flex:none;display:grid;place-items:center;width:8.4cqw;height:8.4cqw;border-radius:50%;background:var(--ink);color:#fff}
+.go svg{width:3.6cqw;height:3.6cqw;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dark .go{background:#fff;color:var(--ink)}
+/* statistiky = widget .wg z webu: ikona v kroužku, tečkové číslo, řádek pod */
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
-.stat{padding:4.2cqw 4.4cqw;display:flex;flex-direction:column;min-height:0;text-align:left;align-items:stretch}
-.stat .lb{display:flex;align-items:center;gap:2cqw;font-weight:600;font-size:3.4cqw;line-height:1.25;letter-spacing:-.01em}
-.stat .lb .ai{width:7cqw;height:7cqw;border-radius:2cqw}.stat .lb .ai svg{width:3.8cqw;height:3.8cqw}
-.stat .v{margin-top:2.4cqw;display:flex;align-items:baseline;gap:2cqw;font-weight:600;font-size:8.2cqw;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.stat .dl{font-size:3cqw;font-weight:600;letter-spacing:0;color:#16A34A;white-space:nowrap}
-.stat .q{margin-top:auto;padding-top:2cqw;font-size:2.9cqw;line-height:1.35;color:var(--subtle)}
-.stat .q.o{color:var(--primary);font-weight:500}
-.dark .stat .q{color:rgba(255,255,255,.5)}.dark .stat .q.o{color:#FF7A3D}
+.stat{padding:4cqw 4.2cqw;display:flex;flex-direction:column;min-height:0;text-align:left;align-items:stretch}
+.stat .lb{display:flex;align-items:center;gap:2.2cqw;font-weight:400;font-size:3.4cqw;line-height:1.15;letter-spacing:-.02em}
+.stat .lb .ai{width:8.4cqw;height:8.4cqw}.stat .lb .ai svg{width:3.8cqw;height:3.8cqw}
+.stat .v{margin-top:3.6cqw;display:flex;align-items:baseline;gap:2cqw;font-weight:300;font-size:8.6cqw;line-height:1;letter-spacing:-.05em}
+.stat .dl{font-size:3cqw;font-weight:500;letter-spacing:0;color:#1F9A6B;white-space:nowrap}
+.stat .q{margin-top:auto;padding-top:2.4cqw;font-size:2.9cqw;line-height:1.35;color:var(--ink2)}
+.stat .q.o{color:var(--o)}
+.dark .stat .q{color:rgba(255,255,255,.62)}.dark .stat .q.o{color:#FFB27A}.grad .stat .q.o{color:#fff}
 /* seznam v kartě */
 .list{padding:1.2cqw 4.4cqw}
-.li{display:flex;align-items:center;gap:3.4cqw;padding:3cqw 0;border-top:1px solid var(--divider)}
+.li{display:flex;align-items:center;gap:3.4cqw;padding:3cqw 0;border-top:1px solid var(--line)}
 .li:first-child{border-top:0}
-.dark .li{border-color:rgba(255,255,255,.08)}
+.dark .li{border-color:rgba(255,255,255,.12)}
 .li .t{flex:1;min-width:0}
-.li .t b{display:block;font-weight:600;font-size:4.1cqw;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.li .t small{display:block;margin-top:.4cqw;font-size:3cqw;color:var(--subtle)}
-.dark .li .t small{color:rgba(255,255,255,.5)}
-.li .r{font-weight:600;font-size:3.6cqw;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.li .num{flex:none;width:7.4cqw;height:7.4cqw;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:3.3cqw;background:rgba(23,23,23,.05)}
-.dark .li .num{background:rgba(255,255,255,.08)}
-.li .num.o{background:rgba(204,59,3,.1);color:var(--primary)}
-.dark .li .num.o{background:rgba(204,59,3,.25);color:#FF7A3D}
+.li .t b{display:block;font-weight:400;font-size:4.2cqw;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .t small{display:block;margin-top:.6cqw;font:400 2.3cqw/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.dark .li .t small{color:rgba(255,255,255,.6)}
+.li .r{font:400 3.3cqw/1 var(--mono);letter-spacing:0;color:var(--ink2)}
+.dark .li .r{color:rgba(255,255,255,.7)}
+.li .num{flex:none;width:9.2cqw;height:9.2cqw;border-radius:50%;display:grid;place-items:center;font:400 3cqw/1 var(--mono);border:1px solid rgba(11,11,12,.16);color:var(--ink2)}
+.dark .li .num{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.75)}
+.li .num.o{border:0;background:var(--g-web);color:#fff}
 /* pruhy */
-.barrow{display:grid;grid-template-columns:27cqw 1fr 11cqw;align-items:center;gap:3cqw;padding:1.9cqw 0}
-.barrow .lab{font-weight:600;font-size:3.6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
-.barrow .val{font-weight:600;font-size:3.2cqw;text-align:right;font-variant-numeric:tabular-nums;color:var(--grey)}
-.dark .barrow .val{color:rgba(255,255,255,.6)}
-.barrow .track{height:2.4cqw;border-radius:99cqw;position:relative;background:rgba(23,23,23,.06)!important}
-.dark .barrow .track{background:rgba(255,255,255,.08)!important}
-.barrow .fill{display:block;height:100%;border-radius:99cqw;width:0;background:rgba(23,23,23,.75)!important;transition:width 1.3s cubic-bezier(.2,.9,.2,1)}
-.dark .barrow .fill{background:rgba(255,255,255,.7)!important}
-.barrow .fill.o{background:linear-gradient(90deg,var(--primary),var(--primary2))!important}
-/* okno prohlížeče (BrowserWindow) */
-.win{border-radius:4.6cqw;overflow:hidden;background:#fff;border:1px solid var(--divider);box-shadow:0 4.6cqw 10cqw -7.6cqw rgba(23,23,23,.4)}
-.win .top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:3cqw;padding:2.6cqw 3.4cqw;border-bottom:1px solid var(--divider);background:#F7F7F6}
-.win .dots{display:flex;gap:1.5cqw}.win .dots i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:#FF5F57}.win .dots i:nth-child(2){background:#FEBC2E}.win .dots i:nth-child(3){background:#28C840}
-.win .url{justify-self:center;display:flex;align-items:center;gap:1.4cqw;padding:1.2cqw 4cqw;border-radius:99cqw;background:rgba(0,0,0,.06);font-size:2.9cqw;font-weight:500;color:rgba(0,0,0,.5)}
-.win pre{font:500 4.1cqw/1.55 var(--display);letter-spacing:-.01em;padding:5cqw;white-space:pre-wrap;word-break:break-word;min-height:34cqw;color:var(--ink)}
-.win .cur{display:inline-block;width:.6cqw;height:4.6cqw;background:var(--primary);vertical-align:-.8cqw;margin-left:.3cqw;animation:blink 1s steps(1) infinite}
-/* kalendáře */
+.barrow{display:grid;grid-template-columns:27cqw 1fr 12cqw;align-items:center;gap:3cqw;padding:1.9cqw 0}
+.barrow .lab{font-weight:400;font-size:3.7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
+.barrow .val{font:400 3cqw/1 var(--mono);text-align:right;color:var(--ink2)}
+.dark .barrow .val{color:rgba(255,255,255,.7)}
+.barrow .track{height:1.6cqw;border-radius:99cqw;position:relative;background:rgba(11,11,12,.08)!important}
+.dark .barrow .track{background:rgba(255,255,255,.14)!important}
+.barrow .fill{display:block;height:100%;border-radius:99cqw;width:0;background:var(--ink)!important;transition:width 1.4s var(--ease)}
+.dark .barrow .fill{background:rgba(255,255,255,.8)!important}
+.barrow .fill.o{background:linear-gradient(90deg,#FF7021,#FF3D6E 60%,#6B3CF0)!important}
+/* okno prohlížeče */
+.win{border-radius:var(--r);overflow:hidden;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 6cqw 10cqw -8cqw rgba(11,11,12,.32)}
+.win .top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:3cqw;padding:2.6cqw 3.4cqw;border-bottom:1px solid var(--line);background:rgba(243,243,244,.8)}
+.win .dots{display:flex;gap:1.5cqw}.win .dots i{width:2.4cqw;height:2.4cqw;border-radius:50%;background:rgba(11,11,12,.14)}.win .dots i:first-child{background:var(--o)}
+.win .url{justify-self:center;display:flex;align-items:center;gap:1.4cqw;padding:1.2cqw 4cqw;border-radius:99cqw;background:rgba(11,11,12,.05);font:400 2.5cqw/1.2 var(--mono);letter-spacing:.04em;color:var(--ink2)}
+.win pre{font:400 3.7cqw/1.6 var(--mono);letter-spacing:-.02em;padding:5cqw;white-space:pre-wrap;word-break:break-word;min-height:34cqw;color:var(--ink)}
+.win .cur{display:inline-block;width:.6cqw;height:4.4cqw;background:var(--o);vertical-align:-.8cqw;margin-left:.3cqw;animation:blink 1s steps(1) infinite}
+/* kalendář = zelená dlaždice z webu (sekce Jak kurz probíhá) */
 .months{display:grid;grid-template-columns:repeat(4,1fr);gap:3cqw 3.2cqw;padding:4.4cqw}
-.mon .mn{font-size:2.5cqw;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle);margin-bottom:1.2cqw}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.4cqw}.cal i{aspect-ratio:1;border-radius:.5cqw;opacity:0}.active .cal i{animation:pop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
-/* kvíz = sekundární tlačítka */
-.opts{display:flex;flex-direction:column;gap:2.6cqw}
-.opt{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;height:14cqw;padding:0 5.4cqw;border-radius:99cqw;font-weight:600;font-size:5cqw;letter-spacing:-.02em;border:1px solid rgba(23,23,23,.15);background:#fff;transition:transform .3s,border-color .3s,background .3s,color .3s,box-shadow .3s;position:relative;z-index:35}
-.opt:hover{transform:translateY(-.5cqw);border-color:rgba(23,23,23,.4)}
-.opt .mark{display:grid;place-items:center;width:7cqw;height:7cqw;border-radius:50%;font-size:3.4cqw}
-.opt.right{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 3.6cqw 8.7cqw -3cqw rgba(251,78,12,.7)}
-.opt.right .mark{background:rgba(255,255,255,.2)}
+.card.months{background:var(--g-mkt);border-color:rgba(255,255,255,.55);color:#fff}
+.mon .mn{font:400 2.3cqw/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(11,11,12,.6);margin-bottom:1.4cqw}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.4cqw}.cal i{aspect-ratio:1;border-radius:.6cqw;opacity:0}.active .cal i{animation:pop .5s var(--ease) both;animation-delay:var(--d)}
+/* kvíz = řádky ceníku z webu, vybraný = přechod */
+.opts{display:flex;flex-direction:column;gap:2.4cqw}
+.opt{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;height:14cqw;padding:0 4.4cqw 0 5.4cqw;border-radius:var(--r);font-weight:300;font-size:5.6cqw;letter-spacing:-.05em;border:1px solid rgba(255,255,255,.85);background:var(--glass);box-shadow:inset 0 1px 0 #fff;transition:transform .4s var(--ease),background .45s var(--ease),color .35s,box-shadow .4s;position:relative;z-index:35}
+.opt:hover{transform:translateY(-.6cqw);box-shadow:inset 0 1px 0 #fff,0 5cqw 8cqw -6cqw rgba(11,11,12,.4)}
+.opt .mark{display:grid;place-items:center;width:8cqw;height:8cqw;border-radius:50%;font-size:3.6cqw;border:1px solid rgba(11,11,12,.16)}
+.opt.right{background:var(--g-web);color:#fff;border-color:transparent;box-shadow:0 4cqw 8cqw -4cqw rgba(255,61,110,.7)}
+.opt.right .mark{background:#fff;color:var(--ink);border:0}
 .opt.wrong{opacity:.4}
 /* tlačítka webu */
-.btnrow{display:flex;gap:2.6cqw;justify-content:center;position:relative;z-index:35}
-.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:2cqw;height:11.2cqw;padding:0 5.6cqw;border-radius:99cqw;font-weight:600;font-size:3.7cqw;white-space:nowrap;letter-spacing:-.01em;transition:transform .3s,border-color .3s}
-.btn svg{width:4.1cqw;height:4.1cqw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.btn.pri{background:var(--primary);color:#fff;box-shadow:0 3.6cqw 8.7cqw -3cqw rgba(251,78,12,.7)}
-.btn.pri:hover{transform:translateY(-.5cqw)}
-.btn.out{background:#fff;color:var(--ink);border:1px solid rgba(23,23,23,.15)}
-.btn.out:hover{border-color:rgba(23,23,23,.4)}
-.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6cqw 4.4cqw;font-size:3.3cqw;font-weight:500;color:rgba(23,23,23,.7)}
-.badges span{display:inline-flex;align-items:center;gap:1.4cqw}
-.badges i{display:grid;place-items:center;width:4.1cqw;height:4.1cqw;border-radius:50%;background:rgba(204,59,3,.1);color:var(--primary)}
-.badges svg{width:2.4cqw;height:2.4cqw}
+.btnrow{display:flex;gap:2.4cqw;justify-content:flex-start;position:relative;z-index:35}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:2.2cqw;height:11.8cqw;padding:0 5.6cqw;border-radius:99cqw;font-weight:500;font-size:3.6cqw;white-space:nowrap;letter-spacing:-.01em;transition:transform .35s var(--ease),background .35s,color .35s,box-shadow .35s}
+.btn:hover{transform:translateY(-.5cqw);box-shadow:0 2.4cqw 5cqw -3cqw rgba(11,11,12,.35)}
+.btn svg{width:3.8cqw;height:3.8cqw;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn .dot{width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--o);animation:ds-pulse 2.4s ease-out infinite}
+.btn.pri{background-color:var(--ink);color:#fff;background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:220% 100%;background-repeat:no-repeat;animation:ds-shine 5s ease-in-out infinite}
+.btn.pri:hover{background-color:var(--o)}
+.btn.out{background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.85);color:var(--ink)}
+.btn.out:hover{background:#fff}
+.badges{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:1.6cqw 4cqw;font-size:3.1cqw;color:var(--ink2)}
+.badges span{display:inline-flex;align-items:center;gap:1.2cqw}
+.badges i{display:grid;place-items:center;width:3.4cqw;height:3.4cqw;color:var(--o)}
+.badges svg{width:3cqw;height:3cqw}
 .start{}
 /* osobnost */
 .code{display:flex;gap:2.4cqw}
-.code div{flex:1;border-radius:4.4cqw;padding:3.4cqw 1cqw;text-align:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
-.code b{display:block;font-weight:600;font-size:9cqw;line-height:1;letter-spacing:-.04em}
-.code small{display:block;font-size:2.5cqw;font-weight:500;letter-spacing:.08em;text-transform:uppercase;margin-top:1.4cqw;color:rgba(255,255,255,.6)}
-.aura{position:absolute;inset:-20%;filter:blur(18cqw);opacity:.55}
+.code div{flex:1;border-radius:var(--r);padding:3.6cqw 1cqw;text-align:center;background:var(--glass-d);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.code b{display:block;font-weight:300;font-size:10cqw;line-height:1;letter-spacing:-.04em}
+.code small{display:block;font:400 2.2cqw/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:1.6cqw;color:rgba(255,255,255,.75)}
+.aura{position:absolute;inset:-20%;filter:blur(18cqw);opacity:.5}
 .aura i{position:absolute;border-radius:50%;animation:floaty 9s ease-in-out infinite}
 .traits{display:grid;gap:2.6cqw;padding:4.4cqw}
-.trait{display:grid;grid-template-columns:24cqw 1fr 9cqw;align-items:center;gap:3cqw;font-size:3.3cqw;font-weight:600}
-.trait span:last-child{text-align:right;color:rgba(255,255,255,.6)}
-.tm{position:relative;height:2cqw;border-radius:99cqw;background:rgba(255,255,255,.1);overflow:hidden}.tm i{position:absolute;left:0;top:0;bottom:0;border-radius:99cqw;background:linear-gradient(90deg,var(--primary),var(--primary2))}
+.trait{display:grid;grid-template-columns:26cqw 1fr 10cqw;align-items:center;gap:3cqw;font-size:3.4cqw;font-weight:400;letter-spacing:-.02em}
+.trait span:last-child{text-align:right;font:400 2.9cqw/1 var(--mono);color:rgba(255,255,255,.75)}
+.tm{position:relative;height:1.6cqw;border-radius:99cqw;background:rgba(255,255,255,.2);overflow:hidden}.tm i{position:absolute;left:0;top:0;bottom:0;border-radius:99cqw;background:#fff}
 /* shrnutí */
-.cardimg{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:3cqw;filter:drop-shadow(0 4cqw 7cqw rgba(23,23,23,.25))}
-.swatches{display:flex;gap:2.4cqw;justify-content:center;margin:3.4cqw 0;padding:1cqw;border-radius:99cqw;border:1px solid var(--divider);background:rgba(23,23,23,.04);align-self:center}
-.swatches button{all:unset;cursor:pointer;width:7cqw;height:7cqw;border-radius:50%;border:1px solid rgba(23,23,23,.15);position:relative;z-index:35;transition:transform .2s}
-.swatches button.on{box-shadow:0 0 0 .7cqw #fff,0 0 0 1.1cqw var(--primary)}
+.cardimg{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:3cqw;filter:drop-shadow(0 4cqw 7cqw rgba(11,11,12,.22))}
+.swatches{display:flex;gap:2.2cqw;justify-content:center;margin:3.4cqw 0;padding:1cqw;border-radius:99cqw;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.5);align-self:center}
+.swatches button{all:unset;cursor:pointer;width:7cqw;height:7cqw;border-radius:50%;border:1px solid rgba(11,11,12,.14);position:relative;z-index:35;transition:transform .3s var(--ease)}
+.swatches button.on{box-shadow:0 0 0 .7cqw #fff,0 0 0 1.1cqw var(--ink)}
 .actions{display:flex;gap:2.2cqw;position:relative;z-index:35}
-.actions button{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;height:11.2cqw;border-radius:99cqw;font-weight:600;font-size:3.6cqw;white-space:nowrap;background:var(--primary);color:#fff;box-shadow:0 3.6cqw 8.7cqw -3cqw rgba(251,78,12,.7);letter-spacing:-.01em}
-.actions button.ghost{background:#fff;color:var(--ink);border:1px solid rgba(23,23,23,.15);box-shadow:none}
-.presented{display:flex;align-items:center;justify-content:center;gap:2.4cqw;margin-top:4cqw;font-size:2.7cqw;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
-.presented img{height:5.6cqw;width:auto}
-.unofficial{text-align:center;margin-top:1.6cqw;font-size:2.4cqw;line-height:1.4;color:var(--subtle);opacity:.8}
-.books{display:grid;grid-template-columns:repeat(18,1fr);align-items:end;gap:1.6cqw .8cqw;border-bottom:.4cqw solid rgba(23,23,23,.2);padding:0 4.4cqw}
+.actions button{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:center;height:11.8cqw;border-radius:99cqw;font-weight:500;font-size:3.6cqw;white-space:nowrap;background:var(--ink);color:#fff;letter-spacing:-.01em;transition:background .35s,transform .35s var(--ease)}
+.actions button:hover{background:var(--o);transform:translateY(-.5cqw)}
+.actions button.ghost{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid rgba(255,255,255,.85)}
+.actions button.ghost:hover{background:#fff}
+.presented{display:flex;align-items:center;justify-content:center;gap:2.4cqw;margin-top:4cqw;font:400 2.4cqw/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.presented .dsb{font-size:4.2cqw;text-transform:none;letter-spacing:-.05em;color:var(--ink);font-family:var(--display)}
+.presented .dsb img{width:6.4cqw;height:6.4cqw}
+.unofficial{text-align:center;margin-top:1.8cqw;font-size:2.4cqw;line-height:1.4;color:var(--ink2);opacity:.85}
+.books{display:grid;grid-template-columns:repeat(18,1fr);align-items:end;gap:1.6cqw .8cqw;border-bottom:.4cqw solid rgba(11,11,12,.18);padding:0 4.4cqw}
 .books i{width:100%;border-radius:.8cqw .8cqw .2cqw .2cqw;opacity:0;transform:translateY(-40cqw)}
 .active .books i{animation:drop .7s cubic-bezier(.3,1.2,.5,1) both;animation-delay:var(--d)}
 @keyframes drop{to{opacity:1;transform:none}}
 .dots{display:grid;grid-template-columns:repeat(40,1fr);gap:.55cqw;padding:4.4cqw}
 .dots i{aspect-ratio:1;border-radius:50%;background:currentColor;opacity:.14}
-.dots i.me{opacity:1;background:var(--primary);animation:pulse 1.4s ease-in-out infinite;box-shadow:0 0 0 .5cqw rgba(204,59,3,.25)}
+.dots i.me{opacity:1;background:var(--o);animation:ds-pulse 2.4s ease-out infinite}
 .paused-ind{position:absolute;inset:0;display:none;place-items:center;z-index:45;pointer-events:none}
 .paused .paused-ind{display:grid}
-.paused-ind span{background:#fff;color:var(--ink);font-size:3.2cqw;font-weight:600;padding:3cqw 5.4cqw;border-radius:99cqw;border:1px solid var(--divider);box-shadow:var(--shadow-soft)}
-
-/* přepínač jazyka = LanguageSwitch z webu */
-.lsw{display:inline-flex;align-items:center;height:10.3cqw;padding:1cqw;border-radius:99cqw;border:1px solid var(--divider);background:rgba(23,23,23,.04);position:relative;z-index:36}
-.lsw button{all:unset;cursor:pointer;height:100%;padding:0 3.6cqw;border-radius:99cqw;display:grid;place-items:center;font-size:3.3cqw;font-weight:600;color:var(--subtle);transition:color .2s,background .2s}
-.lsw button.on{background:#fff;color:var(--ink);box-shadow:0 .5cqw 1.6cqw -.5cqw rgba(23,23,23,.35)}
-.ai{box-shadow:0 1.6cqw 3.6cqw -1.6cqw rgba(251,78,12,.9),inset 0 1px 0 rgba(255,255,255,.22)}
-.ai svg{stroke-width:1.8}
-.dark .ai{box-shadow:0 1.2cqw 3cqw -1.6cqw rgba(251,78,12,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.paused-ind span{background:var(--ink);color:#fff;font:400 2.8cqw/1 var(--mono);letter-spacing:.08em;padding:3cqw 5.4cqw;border-radius:99cqw}
+/* přepínač jazyka = segment z webu (Online / Praha) */
+.lsw{display:inline-flex;align-items:center;height:10.3cqw;padding:1cqw;border-radius:99cqw;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.5);position:relative;z-index:36}
+.lsw button{all:unset;cursor:pointer;height:100%;padding:0 3.6cqw;border-radius:99cqw;display:grid;place-items:center;font:400 2.8cqw/1 var(--mono);letter-spacing:.06em;color:var(--ink2);transition:color .35s,background .45s var(--ease)}
+.lsw button.on{background:var(--ink);color:#fff}
+@media(prefers-reduced-motion:reduce){.eb i,.btn .dot,.btn.pri,.stack,.dots i.me{animation:none!important}}
 </style>
 </head>
 <body>
@@ -224,7 +253,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
 <main class="stage" id="stage">
   <div class="bars" id="bars"></div>
   <div class="chrome" id="chrome">
-    <span id="brandline">__WS_MARK_SVG__<span>Weby <b>Studio</b>.</span></span>
+    <span id="brandline"><img src="__DS_ICON__" alt=""><span>digital school</span></span>
     <span class="btns">
       <button id="btnPause" aria-label="Pause"><svg viewBox="0 0 24 24" id="icoPause"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
       <button id="btnSound" aria-label="Sound"><svg viewBox="0 0 24 24" id="icoSound"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
@@ -249,7 +278,7 @@ let D; try { D = JSON.parse(raw); } catch { D = null; }
 const params = new URLSearchParams(location.search);
 if (!D || params.has('demo')) D = DEMO;
 const MUTED_START = params.has('mute');
-const LOGO_DARK = "__WS_LOGO_DARK__", LOGO_LIGHT = "__WS_LOGO_LIGHT__", LOGO_ACCENT = "__WS_LOGO_ACCENT__";
+const DS_ICON = "__DS_ICON__";
 
 /* ============================== language (cs / en) ============================== */
 const LANG = (() => { const q = params.get('lang'); if (q === 'cs' || q === 'en') return q; try { const s = localStorage.getItem('cw-lang'); if (s === 'cs' || s === 'en') return s; } catch {} return D.lang === 'en' ? 'en' : 'cs'; })();
@@ -276,6 +305,18 @@ const short = n => { n = n || 0; const a = Math.abs(n);
   if (a >= 1e4) return (n/1e3).toFixed(0) + tr('K', ' tis.');
   return fmt(n); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* tečkové číslice 5×7 jako na digitalschool.cz (assets/dotdigits.js) */
+const DG = {'0':['.###.','#...#','#...#','#...#','#...#','#...#','.###.'],'1':['..#..','.##..','..#..','..#..','..#..','..#..','.###.'],
+'2':['.###.','#...#','....#','...#.','..#..','.#...','#####'],'3':['.###.','#...#','....#','..##.','....#','#...#','.###.'],
+'4':['...#.','..##.','.#.#.','#..#.','#####','...#.','...#.'],'5':['#####','#....','####.','....#','....#','#...#','.###.'],
+'6':['.###.','#....','#....','####.','#...#','#...#','.###.'],'7':['#####','....#','...#.','..#..','.#...','.#...','.#...'],
+'8':['.###.','#...#','#...#','.###.','#...#','#...#','.###.'],'9':['.###.','#...#','#...#','.####','....#','....#','.###.'],
+',':['..','..','..','..','..','.#','#.'],'.':['..','..','..','..','..','..','.#'],
+'+':['.....','..#..','..#..','#####','..#..','..#..','.....'],'-':['.....','.....','.....','####.','.....','.....','.....'],'%':['##..#','##..#','...#.','..#..','.#...','#..##','#..##']};
+const dsvg = ch => { const g = DG[ch], w = g[0].length; let c = ''; g.forEach((r, y) => [...r].forEach((v, x) => { if (v === '#') c += `<circle cx="${x + .5}" cy="${y + .5}" r=".38"/>`; })); return `<svg class="dg" viewBox="0 0 ${w} 7" style="width:${(w * .104).toFixed(3)}em" aria-hidden="true">${c}</svg>`; };
+const dots = str => { const t = String(str ?? '').replace(/[\u00a0\u202f]/g, ' ').replace(/(\d)%/g, '$1 %'); if (!/\d/.test(t)) return esc(t);
+  return `<span class="dgw" aria-label="${esc(t.trim())}">` + t.split(/([^0-9 ,.+\-%]+\.?)/).map(p => !p ? '' : /^[^0-9 ,.+\-%]/.test(p) ? `<span class="nd">${esc(p)}</span>` : [...p].map(ch => DG[ch] ? dsvg(ch) : ch === ' ' ? '<i class="dgs"></i>' : '').join('')).join('') + '</span>'; };
+const dotify = el => { const walk = node => [...node.childNodes].forEach(c => { if (c.nodeType === 3) { if (/\d/.test(c.nodeValue)) { const sp = document.createElement('span'); sp.innerHTML = dots(c.nodeValue); c.replaceWith(sp); } } else if (c.nodeType === 1 && !c.classList.contains('dl') && c.tagName !== 'svg') walk(c); }); walk(el); };
 const MONTHS = CS ? ['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'] : ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MONTHS_GEN = ['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
 const MON3 = CS ? ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'] : MONTHS.map(m => m.slice(0, 3));
@@ -326,20 +367,20 @@ if (CS && D.personality) { const p = D.personality, c = PERSONA_CS[p.key];
 if (CS && D.clock) D.clock = { ...D.clock, label: CLOCK_CS[D.clock.label] || D.clock.label, peakLabel: `${D.clock.peakHour ?? 12}:00` };
 
 /* ============================== palette ============================== */
+const STUDIO = 'radial-gradient(120% 80% at 50% 0%,#F7F7F8 0%,#E9E9EB 55%,#DCDCDF 100%)';
+const STUDIO2 = 'radial-gradient(110% 70% at 50% 0%,#FFFFFF 0%,#EEEEF0 50%,#E2E2E5 100%)';
 const P = {
-  cream:  {bg:'#FAFAF9', fg:'#171717', ac:'#CC3B03'},
-  orange: {bg:'#FAFAF9', fg:'#171717', ac:'#CC3B03'},
-  sun:    {bg:'#FAFAF9', fg:'#171717', ac:'#CC3B03'},
-  violet: {bg:'#F4F4F2', fg:'#171717', ac:'#CC3B03'},
-  sky:    {bg:'#F4F4F2', fg:'#171717', ac:'#CC3B03'},
-  pink:   {bg:'#FFFFFF', fg:'#171717', ac:'#CC3B03'},
-  lime:   {bg:'#FFFFFF', fg:'#171717', ac:'#CC3B03'},
-  ink:    {bg:'#171717', fg:'#FAFAF9', ac:'#FF7A3D', dark:true},
-  forest: {bg:'#171717', fg:'#FAFAF9', ac:'#FF7A3D', dark:true},
-  night:  {bg:'#111111', fg:'#FAFAF9', ac:'#FF7A3D', dark:true},
+  cream:  {bg:STUDIO, fg:'#0B0B0C'}, orange: {bg:STUDIO, fg:'#0B0B0C'}, sun: {bg:STUDIO, fg:'#0B0B0C'},
+  violet: {bg:STUDIO2, fg:'#0B0B0C'}, sky: {bg:STUDIO2, fg:'#0B0B0C'},
+  pink:   {bg:STUDIO, fg:'#0B0B0C'}, lime: {bg:STUDIO, fg:'#0B0B0C'},
+  ink:    {bg:'#0B0B0C', fg:'#FFFFFF', dark:true}, forest: {bg:'#0B0B0C', fg:'#FFFFFF', dark:true}, night: {bg:'#0B0B0C', fg:'#FFFFFF', dark:true},
+  /* barevné dlaždice kurzů z webu */
+  web:  {bg:'linear-gradient(150deg,#FF8A3D 0%,#FF7021 25%,#FF3D6E 58%,#6B3CF0 100%)', fg:'#FFFFFF', dark:true, grad:true},
+  graf: {bg:'linear-gradient(160deg,#FF4FD8 0%,#C3139F 45%,#4B0A55 100%)', fg:'#FFFFFF', dark:true, grad:true},
+  ai:   {bg:'linear-gradient(165deg,#8FD3E8 0%,#3D8BD8 40%,#22356E 100%)', fg:'#FFFFFF', dark:true, grad:true},
 };
 
-/* decorative shapes: Weby Studio window motif, thin and quiet */
+/* decorative shapes (unused in this look) */
 function shapes(list) {
   return `<div class="shapes">${list.map(s => {
     const st = `left:${s.x}cqw;top:${s.y}cqh;width:${s.w}cqw;height:${s.w}cqw;--t:${s.t||14}s;--dx:${s.dx||3}cqw;--dy:${s.dy||-4}cqw;--rot:${s.r||18}deg;opacity:${Math.min(s.o??1, s.w >= 60 ? .22 : .55)}`;
@@ -430,7 +471,7 @@ const sessWord = T.codeSessions === 0 && CH ? 'chats' : CH ? 'sessions and chats
 const hours = T.activeHours || 0;
 const useMin = hours < 2, timeN = useMin ? Math.max(1, T.minutes || Math.round(hours * 60)) : hours, timeU = useMin ? 'minutes' : 'hours';
 
-/* ============================== web components (webystudio.cz) ============================== */
+/* ============================== web components (digitalschool.cz) ============================== */
 /* čárové ikony 24×24 ve stylu webu (lucide, tah 1.7) */
 const IC = {
   spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z',
@@ -463,31 +504,33 @@ const ic = k => `<svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
 const ai = (k, cls = '') => `<span class="ai ${cls}">${ic(k)}</span>`;
 const CHECK = '<i><svg viewBox="0 0 11 11" fill="none"><path d="M2 5.5l2 2 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>';
 /* nadpis sekce: psaný popisek v závorce, nadpis, perex (vše na střed jako na webu) */
-const head = ({ eb, h, lead, d = 0, sm = false }) => `<div class="center" style="display:flex;flex-direction:column">
-  ${eb ? `<div class="eb a" style="--d:${(d + .05).toFixed(2)}s">(${eb})</div>` : ''}
-  ${h ? `<div class="hd ${sm ? 'sm' : ''} a" style="--d:${(d + .12).toFixed(2)}s;margin-top:1.2cqw">${h}</div>` : ''}
+const GO = '<span class="go"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>';
+/* nadpis sekce jako na webu: mono popisek s oranžovou tečkou, světlý nadpis (druhá část šedá), perex */
+const head = ({ eb, h, lead, d = 0, sm = false }) => `<div style="display:flex;flex-direction:column;align-items:flex-start;text-align:left">
+  ${eb ? `<div class="eb a" style="--d:${(d + .05).toFixed(2)}s"><i></i><span>${eb}</span></div>` : ''}
+  ${h ? `<div class="hd ${sm ? 'sm' : ''} a" style="--d:${(d + .12).toFixed(2)}s;margin-top:${eb ? 3.4 : 0}cqw">${h}</div>` : ''}
   ${lead ? `<div class="lead a" style="--d:${(d + .22).toFixed(2)}s;margin-top:3.6cqw">${lead}</div>` : ''}</div>`;
-const notif = ({ icon, meta = 'Claude Wrapped', time = tr('now', 'teď'), title, text, d = .6, stack = true, num }) => `<div class="${stack ? 'stack ' : ''}a" style="--d:${d}s"><div class="card notif">${num ? `<span class="ai n">${num}</span>` : ai(icon)}<span class="tx"><span class="mt"><span>${meta}</span><i></i><span>${time}</span></span><span class="tt">${title}</span>${text ? `<span class="ot">${text}</span>` : ''}</span></div></div>`;
-const stat = ({ icon, label, v, count, dl, q, qo, d = .6, cls = '' }) => `<div class="card stat pop ${cls}" style="--d:${d}s"><div class="lb">${icon ? ai(icon) : ''}<span>${label}</span></div><div class="v" style="${String(v ?? '').length > 7 ? 'font-size:6.2cqw' : ''}"><span ${count != null ? `data-count="${count}"` : ''}>${count != null ? 0 : v}</span>${dl ? `<span class="dl">${dl}</span>` : ''}</div>${q ? `<div class="q ${qo ? 'o' : ''}">${q}</div>` : ''}</div>`;
+const notif = ({ icon, meta = 'Claude Wrapped', time = tr('now', 'teď'), title, text, d = .6, stack = true, num, hi = false }) => `<div class="${stack ? 'stack ' : ''}a" style="--d:${d}s;width:100%"><div class="card notif">${num ? `<span class="ai n">${num}</span>` : ai(icon, hi ? 'hi' : '')}<span class="tx"><span class="mt"><span>${meta}</span><i></i><span>${time}</span></span><span class="tt">${title}</span>${text ? `<span class="ot">${text}</span>` : ''}</span>${GO}</div></div>`;
+const stat = ({ icon, label, v, count, dl, q, qo, d = .6, cls = '' }) => `<div class="card stat pop ${cls}" style="--d:${d}s"><div class="lb">${icon ? ai(icon) : ''}<span>${label}</span></div><div class="v dotn" style="${String(v ?? '').length > 7 ? 'font-size:6.4cqw' : ''}"><span ${count != null ? `data-count="${count}"` : ''}>${count != null ? 0 : v}</span>${dl ? `<span class="dl">${dl}</span>` : ''}</div>${q ? `<div class="q ${qo ? 'o' : ''}">${q}</div>` : ''}</div>`;
 const fog = (txt, size, d = .3, extra = '') => `<div class="fog a" style="--d:${d}s;font-size:${size}cqw;${extra}">${txt}</div>`;
 const langSwitch = () => `<span class="lsw" id="langSwitch"><button data-l="cs" class="${CS ? 'on' : ''}">CZ</button><button data-l="en" class="${CS ? '' : 'on'}">EN</button></span>`;
 const hUnit = n => useMin ? word(n, W_CS.minute, ['minute', 'minutes']) : word(n, W_CS.hour, ['hour', 'hours']);
 
-// 1. Cover = hero webu
+// 1. Cover = hero webu (Za 7 dní / tvořte grafiku.)
 add({ id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
-  <div class="content center" style="margin-top:-12cqw">
+  <div class="content" style="margin-top:-12cqw">
     <div class="a" style="--d:.05s;display:flex;align-items:center;justify-content:space-between;width:100%">
-      <span style="display:flex;align-items:center;gap:2cqw;font:600 4.8cqw/1 var(--display);letter-spacing:-.02em"><span style="width:7.6cqw;height:7.6cqw;display:block">__WS_MARK_SVG__</span><span>Weby <b style="font-weight:600;color:var(--primary)">Studio</b>.</span></span>
+      <span class="dsb"><img src="${DS_ICON}" alt=""><span>digital school</span></span>
       ${langSwitch()}
     </div>
-    <div class="spacer" style="flex:.55"></div>
-    ${fog(tr(`Your ${YEAR} Claude Wrapped.`, `Claude Wrapped ${YEAR}.`), 15, .15, 'white-space:normal;text-wrap:balance').replace('class="fog a"', 'class="fog fit a"')}
-    <div class="script a mt2" style="--d:.3s">${CS ? 'Tohle je tvůj rok.' : firstName ? esc(firstName) + ', this is your year.' : 'This is your year.'}</div>
-    <div class="lead a" style="--d:.4s;margin-top:2.4cqw;max-width:80cqw">${tr('Every session, every prompt and every late night with Claude, wrapped into one story.', 'Každá relace, každý prompt a každá dlouhá noc s Claudem v jednom příběhu.')}</div>
-    <div class="btnrow a mt3" style="--d:.5s"><button class="btn pri" id="startBtn">${ic('play')}${tr("Let's go", 'Jdeme na to')}</button><span class="btn out" id="coverSound">${ic('music')}${tr('Sound on', 'Se zvukem')}</span></div>
-    <div class="badges a" style="--d:.6s;margin-top:3.4cqw"><span>${CHECK}${tr('Runs locally', 'Běží u tebe')}</span><span>${CHECK}${tr('Nothing uploaded', 'Nic se neodesílá')}</span><span>${CHECK}${tr('Free', 'Zdarma')}</span></div>
+    <div class="spacer" style="flex:.6"></div>
+    <div class="eb a" style="--d:.1s"><i></i><span>${tr(`Claude Code · ${YEAR} · only on your computer`, `Claude Code · ${YEAR} · jen u tebe v počítači`)}</span></div>
+    <div class="fog fit a" style="--d:.18s;font-size:15cqw;margin-top:3.4cqw;white-space:normal">Claude Wrapped<br><span class="g2">${CS ? (firstName ? esc(firstName) + ', rok' : 'Tvůj rok') : (firstName ? esc(firstName) + "'s year" : 'Your year')} <span class="kw">${YEAR}.</span></span></div>
+    <div class="lead a" style="--d:.3s;margin-top:4cqw;max-width:80cqw">${tr('Every session, every prompt and every late night with Claude, wrapped into one story.', 'Každá relace, každý prompt a každá dlouhá noc s Claudem v jednom příběhu.')}</div>
+    <div class="btnrow a mt3" style="--d:.42s"><button class="btn pri" id="startBtn">${ic('play')}${tr("Let's go", 'Jdeme na to')}</button><span class="btn out" id="coverSound"><span class="dot"></span>${tr('Sound on', 'Se zvukem')}</span></div>
+    <div class="badges a" style="--d:.55s;margin-top:3.6cqw"><span>${CHECK}${tr('Runs locally', 'Běží u tebe')}</span><span>${CHECK}${tr('Nothing uploaded', 'Nic se neodesílá')}</span><span>${CHECK}${tr('Free', 'Zdarma')}</span></div>
     <div class="spacer"></div>
-    <div style="width:100%">${notif({ icon: 'rocket', title: tr('Your year is ready', 'Tvůj rok je připravený'), text: tr('Tap play to start', 'Klikni a začni'), d: .8 })}</div>
+    ${notif({ icon: 'rocket', hi: true, title: tr('Your year is ready', 'Tvůj rok je připravený'), text: tr('Tap play to start', 'Klikni a začni'), d: .8 })}
   </div>` });
 
 // 2. Intro
@@ -517,7 +560,7 @@ if (D.firstPrompt) {
 add({ id: 'days', theme: 'cream', dur: 8500, energy: 2, html: () => {
   const vals = Object.values(D.heat || {}).sort((a, b) => a - b); const q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
   const q1 = q(.25), q2 = q(.5), q3 = q(.8);
-  const col = v => !v ? 'rgba(23,23,23,.06)' : v <= q1 ? 'rgba(204,59,3,.22)' : v <= q2 ? 'rgba(204,59,3,.45)' : v <= q3 ? 'rgba(204,59,3,.75)' : '#CC3B03';
+  const col = v => !v ? 'rgba(255,255,255,.2)' : v <= q1 ? 'rgba(255,255,255,.45)' : v <= q2 ? 'rgba(255,255,255,.7)' : v <= q3 ? 'rgba(255,255,255,.92)' : '#0B0B0C';
   const months = MON3.map((mn, m) => { const first = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate(); const cells = [];
     const lead = CS ? (first.getDay() + 6) % 7 : first.getDay();
     for (let i = 0; i < lead; i++) cells.push('<i style="visibility:hidden"></i>');
@@ -559,7 +602,7 @@ add({ id: 'days', theme: 'cream', dur: 8500, energy: 2, html: () => {
 add({ id: 'hours', theme: 'cream', dur: 8000, energy: 3, cue: 'impact', html: () => `
   <div class="content center">
     ${head({ eb: tr('time well spent', 'čas s Claudem'), h: tr('You spent', 'Spolu jste strávili') })}
-    <div class="fog a" style="--d:.35s;font-size:${Math.min(48, bigSize(fmt(timeN), 52) * 1.05)}cqw;margin-top:2cqw" data-count="${timeN}">0</div>
+    <div class="fog dotn a" style="--d:.35s;font-size:${Math.min(48, bigSize(fmt(timeN), 52) * 1.05)}cqw;margin-top:2cqw" data-count="${timeN}">0</div>
     <div class="hd sm a" style="--d:.5s;margin-top:1.4cqw">${hUnit(timeN)} <span class="o">${tr('with Claude', 's&nbsp;Claudem')}</span>.</div>
     <div class="spacer"></div>
     <div class="stats" style="width:100%">
@@ -572,7 +615,7 @@ add({ id: 'hours', theme: 'cream', dur: 8000, energy: 3, cue: 'impact', html: ()
 {
   const novels = (T.claudeWords || 0) / 80000;
   const nBooks = Math.max(1, Math.min(36, Math.round(novels)));
-  const bookColors = ['#171717','#CC3B03','#3A3A3A','#B5B5B3','#E0561C','#6B6B6B','#DADAD8'];
+  const bookColors = ['#FF7021','#0B0B0C','#FF3D6E','#6B3CF0','#3D8BD8','#56C96A','#FF4FD8','#C99A3B','#9A9AA0'];
   const nv = Math.round(novels);
   add({ id: 'words', theme: 'pink', dur: 8500, energy: 3, html: () => `
     <div class="content">
@@ -623,7 +666,7 @@ if (CH && CH.conversations) {
   add({ id: 'chat', theme: 'cream', dur: 9000, energy: 3, html: () => `
     <div class="content center">
       ${head({ eb: tr('in the Claude app', 'v aplikaci Claude'), h: tr('You started', 'Založené chaty') })}
-      <div class="fog a" style="--d:.35s;font-size:${bigSize(fmt(CH.conversations), 34)}cqw;margin-top:2cqw" data-count="${CH.conversations}">0</div>
+      <div class="fog dotn a" style="--d:.35s;font-size:${bigSize(fmt(CH.conversations), 34)}cqw;margin-top:2cqw" data-count="${CH.conversations}">0</div>
       <div class="hd sm a" style="--d:.5s">${tr('chats <span class="o">with Claude</span>.', 'konverzací <span class="o">s&nbsp;Claudem</span>.')}</div>
       <div class="spacer"></div>
       <div class="stats" style="width:100%;text-align:left">
@@ -645,7 +688,7 @@ if (CH && CH.conversations) {
     add({ id: 'skills', theme: 'cream', dur: 8500, energy: 3, html: () => `
       <div class="content">
         ${head({ eb: tr('on repeat', 'pořád dokola'), h: tr(`Your most-played <span class="o">${isSk ? 'skills' : 'commands'}</span>.`, `Nejhranější <span class="o">${isSk ? 'skilly' : 'příkazy'}</span>.`), sm: true })}
-        <div class="card list a mt3" style="--d:.5s">${list.slice(0, 5).map((s, i) => `<div class="li">${i ? `<span class="num">${i+1}</span>` : ai('repeat', 'sm')}<span class="t"><b>/${esc(nm(s.name))}</b><small>${i ? tr('played', 'spuštění') : tr('your song of the year', 'tvoje píseň roku')}</small></span><span class="r">${fmt(s.count)}×</span></div>`).join('')}</div>
+        <div class="card list a mt3" style="--d:.5s">${list.slice(0, 5).map((s, i) => `<div class="li">${i ? `<span class="num">${i+1}</span>` : ai('repeat', 'sm hi')}<span class="t"><b>/${esc(nm(s.name))}</b><small>${i ? tr('played', 'spuštění') : tr('your song of the year', 'tvoje píseň roku')}</small></span><span class="r">${fmt(s.count)}×</span></div>`).join('')}</div>
         <div class="spacer"></div>
         <div class="script center a" style="--d:1.6s">/${esc(nm(list[0].name))} ${tr('on repeat.', 'pořád dokola.')}</div>
       </div>` });
@@ -659,7 +702,7 @@ if ((D.tools || []).length) {
   add({ id: 'tools', theme: 'violet', dur: 8000, energy: 3, html: () => `
     <div class="content center">
       ${head({ eb: tr("Claude's toolbox", 'Claudova výbava'), h: tr(`Your most-used tool was <span class="o">${esc(label(tl[0].name))}</span>.`, `Nejčastější nástroj: <span class="o">${esc(label(tl[0].name))}</span>.`), sm: true })}
-      <div class="fog a" style="--d:.5s;font-size:${bigSize(fmt(tl[0].count), 30)}cqw;margin-top:3cqw" data-count="${tl[0].count}">0</div>
+      <div class="fog dotn a" style="--d:.5s;font-size:${bigSize(fmt(tl[0].count), 30)}cqw;margin-top:3cqw" data-count="${tl[0].count}">0</div>
       <div class="lead a" style="--d:.6s;margin-top:0">${tr('times Claude reached for it', 'krát po něm Claude sáhl')}</div>
       <div class="spacer"></div>
       <div class="card a" style="--d:1s;width:100%;padding:3.4cqw 5cqw;text-align:left">${tl.map((t, i) => `<div class="barrow"><span class="lab">${esc(label(t.name))}</span><span class="track"><span class="fill ${i ? '' : 'o'}" data-w="${Math.max(3, t.count / max * 100)}"></span></span><span class="val">${short(t.count)}</span></div>`).join('')}</div>
@@ -670,8 +713,8 @@ if ((D.tools || []).length) {
 if ((D.useCases || []).length) {
   const uc = D.useCases.filter(u => u.name !== 'Everything else').slice(0, 6);
   const top1 = uc[0] || D.useCases[0];
-  const cols = ['linear-gradient(135deg,#CC3B03,#FF9A4D)','#171717','#3A3A3A','#6B6B6B','#FFFFFF','#FFFFFF'];
-  const fg = ['#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF','#171717','#171717'];
+  const cols = ['var(--g-web)','var(--g-graf)','var(--g-ai)','var(--g-mkt)','var(--g-int)','rgba(255,255,255,.85)'];
+  const fg = ['#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF','#0B0B0C'];
   const W = 84, H = 84; let circles = [];
   const tot = uc.reduce((a, u) => a + u.share, 0) || 1;
   for (let scale = 1.0; scale > .3; scale -= .05) {
@@ -686,14 +729,14 @@ if ((D.useCases || []).length) {
     <div class="content center">
       ${head({ eb: tr('your genres', 'tvoje žánry'), h: tr(`Your top genre was <span class="o">${esc(genre(top1.name))}</span>.`, `Hlavní žánr: <span class="o">${esc(genre(top1.name))}</span>.`), sm: true, lead: tr(`You used Claude for ${plural(D.useCases.length, 'kind')} of work.`, `Claude ti letos pomáhal s&nbsp;${D.useCases.length}&nbsp;${D.useCases.length === 1 ? 'druhem' : 'druhy'} práce.`) })}
       <div class="spacer"></div>
-      <div style="position:relative;width:${W}cqw;height:${H}cqw">${circles.map(c => `<div class="pop" style="--d:${.6 + c.i*.15}s;position:absolute;left:${c.x - c.r}cqw;top:${c.y - c.r}cqw;width:${2*c.r}cqw;height:${2*c.r}cqw;border-radius:50%;background:${cols[c.i]};color:${fg[c.i]};display:grid;place-items:center;text-align:center;padding:1.8cqw;${c.i >= 4 ? 'border:1px solid rgba(23,23,23,.1);box-shadow:var(--shadow-soft)' : c.i === 0 ? 'box-shadow:0 3cqw 7cqw -3cqw rgba(251,78,12,.7)' : ''}"><div><div style="font-weight:600;letter-spacing:-.04em;font-size:${Math.max(3, c.r/3)}cqw;line-height:1">${pct(c.u.share)}</div><div style="font-weight:500;font-size:${Math.max(2.2, Math.min(c.r/7, 3.4))}cqw;line-height:1.15;margin-top:.8cqw;opacity:.85;hyphens:auto;overflow-wrap:anywhere">${esc(genre(c.u.name))}</div></div></div>`).join('')}</div>
+      <div style="position:relative;width:${W}cqw;height:${H}cqw">${circles.map(c => `<div class="pop" style="--d:${.6 + c.i*.15}s;position:absolute;left:${c.x - c.r}cqw;top:${c.y - c.r}cqw;width:${2*c.r}cqw;height:${2*c.r}cqw;border-radius:50%;background:${cols[c.i]};color:${fg[c.i]};display:grid;place-items:center;text-align:center;padding:1.8cqw;${c.i >= 5 ? 'border:1px solid #fff;box-shadow:var(--shadow-soft)' : 'box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3cqw 7cqw -4cqw rgba(11,11,12,.45)'}"><div><div class="dotn" style="font-weight:300;letter-spacing:-.04em;font-size:${Math.max(3, c.r/3)}cqw;line-height:1">${pct(c.u.share)}</div><div style="font-weight:400;font-size:${Math.max(2.2, Math.min(c.r/7, 3.4))}cqw;line-height:1.15;margin-top:.8cqw;opacity:.85;hyphens:auto;overflow-wrap:anywhere">${esc(genre(c.u.name))}</div></div></div>`).join('')}</div>
       <div class="spacer"></div>
     </div>` });
 }
 
 // 14. Languages
 if ((D.langs || []).length) {
-  const L = D.langs.slice(0, 6); const lc = ['#CC3B03','#171717','#3A3A3A','#6B6B6B','#B5B5B3','#DADAD8'];
+  const L = D.langs.slice(0, 6); const lc = ['#FF7021','#FF3D6E','#6B3CF0','#3D8BD8','#56C96A','#C99A3B'];
   add({ id: 'langs', theme: 'violet', dur: 7000, energy: 2, html: () => `
     <div class="content">
       ${head({ eb: tr('languages', 'jazyky'), h: tr(`Your top language was <span class="o">${esc(L[0].name)}</span>.`, `Nejčastější jazyk: <span class="o">${esc(L[0].name)}</span>.`), sm: true })}
@@ -709,16 +752,16 @@ if ((D.langs || []).length) {
   const H = D.clock?.hours || []; const mx = Math.max(1, ...H); const ph = D.clock?.peakHour ?? 12;
   const wd = D.weekdays || []; const topDay = wd.length ? DAYS[wd.indexOf(Math.max(...wd))] : null;
   const bars = H.map((v, h) => { const a = (h / 24) * Math.PI * 2 - Math.PI / 2; const r0 = 24, r1 = 24 + (v / mx) * 22;
-    return `<line x1="${50 + r0*Math.cos(a)}" y1="${50 + r0*Math.sin(a)}" x2="${50 + r1*Math.cos(a)}" y2="${50 + r1*Math.sin(a)}" stroke="${h === ph ? '#FF7A3D' : 'rgba(255,255,255,.75)'}" stroke-width="2.6" stroke-linecap="round" class="pop" style="--d:${(.6 + h*.04).toFixed(2)}s;transform-origin:50px 50px"/>`; }).join('');
+    return `<line x1="${50 + r0*Math.cos(a)}" y1="${50 + r0*Math.sin(a)}" x2="${50 + r1*Math.cos(a)}" y2="${50 + r1*Math.sin(a)}" stroke="${h === ph ? '#FFFFFF' : 'rgba(255,255,255,.5)'}" stroke-width="${h === ph ? 3.4 : 2.4}" stroke-linecap="round" class="pop" style="--d:${(.6 + h*.04).toFixed(2)}s;transform-origin:50px 50px"/>`; }).join('');
   const lbl = D.clock?.label || 'Builder';
-  add({ id: 'clock', theme: 'night', dur: 8000, energy: 2, html: () => `
+  add({ id: 'clock', theme: 'ai', dur: 8000, energy: 2, html: () => `
     <div class="content">
       ${head({ eb: tr('your Claude clock', 'tvoje Claude hodiny'), h: tr(`You're ${/^[aeiou]/i.test(lbl) ? 'an' : 'a'} <span class="o">${esc(lbl)}</span>.`, `Tvůj rytmus: <span class="o">${esc(lbl)}</span>.`) })}
       <svg viewBox="0 0 100 100" class="mt2" style="width:74cqw;align-self:center;overflow:visible">
-        <circle cx="50" cy="50" r="20" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.1)" stroke-width=".4"/>${bars}
-        <text x="50" y="50" text-anchor="middle" fill="#FAFAF9" style="font:600 7px var(--display);letter-spacing:-.3px">${esc(D.clock?.peakLabel || '')}</text>
-        <text x="50" y="56.5" text-anchor="middle" fill="#FAFAF9" opacity=".55" style="font:500 2.8px var(--display);letter-spacing:.3px">${tr('PEAK HOUR', 'ŠPIČKA')}</text>
-        ${(CS ? [['0:00',50,1.5],['6:00',99,51],['12:00',50,100.5],['18:00',1,51]] : [['12 am',50,1.5],['6 am',99,51],['12 pm',50,100.5],['6 pm',1,51]]).map(([t,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#FAFAF9" opacity=".45" style="font:500 2.8px var(--display)">${t}</text>`).join('')}
+        <circle cx="50" cy="50" r="20" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.4)" stroke-width=".3"/>${bars}
+        <text x="50" y="50" text-anchor="middle" fill="#FAFAF9" style="font:300 7.4px var(--display);letter-spacing:-.4px">${esc(D.clock?.peakLabel || '')}</text>
+        <text x="50" y="56.5" text-anchor="middle" fill="#FAFAF9" opacity=".55" style="font:400 2.4px var(--mono);letter-spacing:.3px">${tr('PEAK HOUR', 'ŠPIČKA')}</text>
+        ${(CS ? [['0:00',50,1.5],['6:00',99,51],['12:00',50,100.5],['18:00',1,51]] : [['12 am',50,1.5],['6 am',99,51],['12 pm',50,100.5],['6 pm',1,51]]).map(([t,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#FAFAF9" opacity=".45" style="font:400 2.5px var(--mono)">${t}</text>`).join('')}
       </svg>
       <div class="spacer"></div>
       ${topDay ? notif({ icon: 'calendar', meta: tr('Busiest day', 'Nejsilnější den'), time: tr('every week', 'každý týden'), title: cap(topDay), text: tr('Your favorite day to build', 'Den, kdy se nejvíc tvoří'), d: 1.8 }) : ''}
@@ -765,7 +808,7 @@ if (D.biggestDay) {
     <div class="content">
       ${head({ eb: tr('the receipts', 'účtenky'), h: tr(`We counted <span class="o">the little things</span> too.`, `Spočítali jsme i <span class="o">drobnosti</span>.`), sm: true })}
       <div class="stats mt2" style="flex:1;min-height:0;grid-auto-rows:1fr;gap:2.4cqw">${tiles.map((t, i) => `<div class="card stat pop" style="--d:${.5 + i*.18}s;padding:3cqw 3.6cqw">
-        <div class="lb">${ai(t.i)}<span class="v" style="margin:0;line-height:1.15;font-size:${(t.v||0) > 99999 ? 5.6 : 7}cqw" data-count="${t.v || 0}">0</span></div>
+        <div class="lb">${ai(t.i)}<span class="v dotn" style="margin:0;line-height:1.15;font-size:${(t.v||0) > 99999 ? 5.6 : 7}cqw" data-count="${t.v || 0}">0</span></div>
         <div style="margin-top:1.6cqw;font-weight:600;font-size:3.2cqw;line-height:1.22;letter-spacing:-.01em">${esc(t.l)}</div>
         <div class="q o" style="padding-top:1.2cqw;font-size:2.8cqw">${esc(t.q)}</div></div>`).join('')}</div>
     </div>` });
@@ -773,10 +816,10 @@ if (D.biggestDay) {
 
 // 18. Value
 if ((D.value?.usd || 0) > 0) {
-  add({ id: 'value', theme: 'ink', dur: 9000, energy: 4, cue: 'impact', html: () => `
+  add({ id: 'value', theme: 'web', dur: 9000, energy: 4, cue: 'impact', html: () => `
     <div class="content center">
       ${head({ eb: tr("the bill you didn't pay", 'účet, který nepřišel'), h: tr('At API prices, your year with Claude was worth', 'V cenách API by tvůj rok s&nbsp;Claudem stál'), sm: true })}
-      <div class="fog a" style="--d:.5s;font-size:${D.value.usd >= 100000 ? 18 : 21}cqw;margin-top:4cqw;color:#fff;-webkit-mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.35) 100%)">${CS ? '' : '$'}<span data-count="${D.value.usd}">0</span>${CS ? ' $' : ''}</div>
+      <div class="fog dotn a" style="--d:.5s;font-size:${D.value.usd >= 100000 ? 18 : 21}cqw;margin-top:4cqw">${CS ? '' : '$'}<span data-count="${D.value.usd}">0</span>${CS ? ' $' : ''}</div>
       <div class="spacer"></div>
       <div class="stats" style="width:100%;text-align:left">
         ${stat({ icon: 'trend', label: tr('Per active day', 'Za aktivní den'), v: usd(D.value.perActiveDay), q: tr('every day you showed up', 'za každý den s Claudem'), d: 1.2 })}
@@ -792,7 +835,7 @@ if (D.value?.topPct != null) {
   add({ id: 'toppct', theme: 'cream', dur: 9000, energy: 4, html: () => `
     <div class="content center">
       ${head({ eb: tr('how you stack up', 'jak si stojíš'), h: tr("You're in the", 'Patříš mezi') })}
-      ${fog(`top ${dec(tp)}${CS ? ' %' : '%'}`, 26, .4, 'margin-top:1cqw')}
+      ${fog(`top ${dec(tp)}${CS ? ' %' : '%'}`, 26, .4, 'margin-top:3cqw').replace('class="fog a"', 'class="fog dotn a"')}
       <div class="hd sm a" style="--d:.7s;margin-top:1.4cqw">${tr('of <span class="o">Claude Code users</span>.', '<span class="o">uživatelů Claude Code</span>.')}</div>
       <div class="spacer"></div>
       <div class="card dots a" style="--d:1s;width:100%">${Array.from({ length: 1000 }, (_, i) => `<i class="${i < lit ? 'me' : ''}"></i>`).reverse().join('')}</div>
@@ -807,8 +850,8 @@ if (D.value?.topPct != null) {
     <div class="content" style="justify-content:center">
       ${head({ eb: tr('one more thing', 'ještě jedna věc'), h: tr(`We figured out your <span class="o">Claude personality</span>.`, `Máme tvou <span class="o">Claude osobnost</span>.`) })}
     </div>` });
-  const c1 = '#CC3B03', c2 = '#FF9A4D';
-  add({ id: 'persona', theme: 'ink', dur: 11000, energy: 4, cue: 'impact', bg: c1, html: () => `
+  const c1 = '#FFC2F0', c2 = '#6B3CF0';
+  add({ id: 'persona', theme: 'graf', dur: 11000, energy: 4, cue: 'impact', bg: c1, html: () => `
     <div class="aura"><i style="width:90cqw;height:90cqw;left:-10cqw;top:-30cqw;background:${c1}"></i><i style="width:60cqw;height:60cqw;right:-25cqw;top:10cqh;background:${c2};animation-delay:-3s;opacity:.6"></i></div>
     <div class="content">
       ${head({ eb: tr('your Claude personality', 'tvoje Claude osobnost'), h: esc(p.name || 'The Builder'), lead: esc(p.tagline || '') })}
@@ -816,87 +859,102 @@ if (D.value?.topPct != null) {
       <div class="lead a center mt3" style="--d:1.7s">${esc(p.desc || '')}</div>
       <div class="spacer"></div>
       ${(p.traits || []).length ? `<div class="card traits a" style="--d:2s">${p.traits.slice(0, 4).map(t => `<div class="trait"><span>${esc(t.label)}</span><span class="tm"><i style="width:${Math.round(Math.max(.04, Math.min(1, t.value || 0)) * 100)}%"></i></span><span>${Math.round(Math.min(1, t.value || 0) * 100)}${CS ? ' %' : '%'}</span></div>`).join('')}</div>` : ''}
-      ${p.runnerUp ? `<div class="script center a mt2" style="--d:2.6s;font-size:6.4cqw">${tr('Runner-up', 'Těsně za tím')}: ${esc(p.runnerUp)}</div>` : ''}
+      ${p.runnerUp ? `<div class="script a mt2" style="--d:2.6s;font-size:5.6cqw">${tr('Runner-up', 'Těsně za tím')}: ${esc(p.runnerUp)}</div>` : ''}
     </div>` });
 }
 
 // 22. Summary share card
 add({ id: 'summary', theme: 'cream', dur: 0, energy: 1, html: () => `
   <div class="content">
-    <div class="eb a center" style="--d:.1s;font-size:6cqw">(${tr(`your ${YEAR} Claude Wrapped`, `tvůj Claude Wrapped ${YEAR}`)})</div>
+    <div class="eb a" style="--d:.1s"><i></i><span>${tr(`your ${YEAR} Claude Wrapped`, `tvůj Claude Wrapped ${YEAR}`)}</span></div>
     <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="Claude Wrapped">
     <div class="swatches" id="swatches"></div>
     <div class="actions"><button id="saveBtn">${tr('Save image', 'Uložit obrázek')}</button><button class="ghost" id="shareBtn">${tr('Share', 'Sdílet')}</button><button class="ghost" id="replayBtn">${tr('Replay', 'Znovu')}</button></div>
     ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.6cqw">${tr(`Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.`, `Historie ${CH ? 'Claude Code ' : ''}začíná ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code ve výchozím stavu maže relace starší než 30 dní. S nastavením "cleanupPeriodDays": 400 v ~/.claude/settings.json uvidíš příští rok celý.`)}</div>` : ''}
-    <div class="presented">${tr('Presented by', 'Připravilo')} <img src="${LOGO_LIGHT}" alt="Weby Studio"></div>
-    <div class="unofficial">${tr('webystudio.cz · An unofficial fan project. Not affiliated with Anthropic or Spotify.', 'webystudio.cz · Neoficiální fanouškovský projekt. Nespolupracuje s Anthropicem ani se Spotify.')}</div>
+    <div class="presented">${tr('Presented by', 'Připravila')} <span class="dsb"><img src="${DS_ICON}" alt=""><span>digital school</span></span></div>
+    <div class="unofficial">${tr('digitalschool.cz · An unofficial fan project. Not affiliated with Anthropic or Spotify.', 'digitalschool.cz · Neoficiální fanouškovský projekt. Nespolupracuje s Anthropicem ani se Spotify.')}</div>
   </div>`,
   enter(el) { Card.mount(el); } });
 
-/* ============================== share card (canvas, 1080x1920), styl webystudio.cz ============================== */
+/* ============================== share card (canvas, 1080x1920), styl digitalschool.cz ============================== */
 const Card = (() => {
   const THEMES = [
-    { name: 'light', swatch: '#FAFAF9', bg: '#FAFAF9', fg: '#171717', grey: '#6B6B6B', ac: '#CC3B03', card: 'rgba(255,255,255,.88)', cardLine: 'rgba(23,23,23,.08)', glow: .32, logo: 'light', fog: 'rgba(23,23,23,.45)' },
-    { name: 'dark',  swatch: '#171717', bg: '#171717', fg: '#FAFAF9', grey: 'rgba(255,255,255,.6)', ac: '#FF7A3D', card: 'rgba(255,255,255,.06)', cardLine: 'rgba(255,255,255,.1)', glow: .45, logo: 'dark', fog: 'rgba(255,255,255,.55)' },
-    { name: 'glow',  swatch: 'linear-gradient(135deg,#CC3B03,#FF9A4D)', bg: '#FAFAF9', fg: '#171717', grey: '#6B6B6B', ac: '#CC3B03', card: 'rgba(255,255,255,.9)', cardLine: 'rgba(23,23,23,.06)', glow: .9, logo: 'light', fog: 'rgba(23,23,23,.5)' },
+    { name: 'light', swatch: 'radial-gradient(circle at 50% 20%,#FFFFFF,#DCDCDF)', fg: '#0B0B0C', grey: '#5E5E64', grey3: '#9A9AA0', card: ['rgba(255,255,255,.9)', 'rgba(255,255,255,.62)'], stroke: 'rgba(255,255,255,.95)', ring: 'rgba(11,11,12,.16)', line: 'rgba(11,11,12,.08)', ac: '#FF7021', goBg: '#0B0B0C', goFg: '#FFFFFF' },
+    { name: 'dark', swatch: '#0B0B0C', fg: '#FFFFFF', grey: 'rgba(255,255,255,.64)', grey3: 'rgba(255,255,255,.46)', card: ['rgba(255,255,255,.12)', 'rgba(255,255,255,.04)'], stroke: 'rgba(255,255,255,.16)', ring: 'rgba(255,255,255,.34)', line: 'rgba(255,255,255,.1)', ac: '#FFB27A', goBg: '#FFFFFF', goFg: '#0B0B0C', dark: true },
+    { name: 'gradient', swatch: 'linear-gradient(150deg,#FFB27A,#FF7021 28%,#FF3D6E 58%,#6B3CF0)', fg: '#FFFFFF', grey: 'rgba(255,255,255,.8)', grey3: 'rgba(255,255,255,.62)', card: ['rgba(255,255,255,.26)', 'rgba(255,255,255,.08)'], stroke: 'rgba(255,255,255,.4)', ring: 'rgba(255,255,255,.6)', line: 'rgba(255,255,255,.22)', ac: '#FFFFFF', goBg: '#FFFFFF', goFg: '#0B0B0C', dark: true, grad: true },
   ];
   let theme = 0, blob = null;
   const imgs = {}; const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   async function draw() {
-    const th = THEMES[theme]; const dark = th.name === 'dark';
+    const th = THEMES[theme];
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
-    const SAMPLE = 'AaĚěŠšČčŘřŽžÝýÁáÍíÉéŮůÚúŤťĎďŇň„“0123456789'; try { await Promise.all([document.fonts.load('600 100px "Inter"', SAMPLE), document.fonts.load('500 30px "Inter"', SAMPLE), document.fonts.load('400 30px "Inter"', SAMPLE), document.fonts.load('700 60px "Caveat"', SAMPLE)]); } catch {}
-    imgs.dark ||= await load(LOGO_DARK); imgs.light ||= await load(LOGO_LIGHT);
-    const F = (w, s, ls) => { x.letterSpacing = ls ?? (s >= 60 ? `${-s * .04}px` : `${-s * .01}px`); return `${w} ${s}px "Inter", Arial, sans-serif`; };
-    const META = s => { x.letterSpacing = `${s * .08}px`; return `500 ${s}px "Inter", Arial, sans-serif`; };
-    const SCRIPT = s => { x.letterSpacing = '0px'; return `700 ${s}px "Caveat", cursive`; };
+    const SAMPLE = 'AaĚěŠšČčŘřŽžÝýÁáÍíÉéŮůÚúŤťĎďŇň„“0123456789'; try { await Promise.all([document.fonts.load('300 100px "Inter Tight"', SAMPLE), document.fonts.load('400 30px "Inter Tight"', SAMPLE), document.fonts.load('400 30px "Azeret Mono"', SAMPLE)]); } catch {}
+    imgs.icon ||= await load(DS_ICON);
+    const F = (w, s, ls) => { x.letterSpacing = ls ?? (s >= 60 ? `${-s * .05}px` : `${-s * .02}px`); return `${w} ${s}px "Inter Tight", Arial, sans-serif`; };
+    const MONO = s => { x.letterSpacing = `${s * .08}px`; return `400 ${s}px "Azeret Mono", ui-monospace, monospace`; };
     const ell = (txt, w) => { if (x.measureText(txt).width <= w) return txt; while (txt.length > 1 && x.measureText(txt + '…').width > w) txt = txt.slice(0, -1); return txt + '…'; };
-    const fitF = (txt, w, max, min) => { let s = max; x.font = F(600, s); while (s > min && x.measureText(txt).width > w) { s -= 2; x.font = F(600, s); } return s; };
-    const card = (X, Y, w, h, r = 56) => { x.save(); if (!dark) { x.shadowColor = 'rgba(23,23,23,.16)'; x.shadowBlur = 70; x.shadowOffsetY = 34; } x.fillStyle = th.card; roundRect(x, X, Y, w, h, r); x.fill(); x.restore(); x.save(); x.strokeStyle = dark ? th.cardLine : 'rgba(255,255,255,.9)'; x.lineWidth = 2; roundRect(x, X, Y, w, h, r); x.stroke(); x.restore(); };
-    const appIcon = (X, Y, s, path, label) => { x.save(); x.shadowColor = 'rgba(251,78,12,.55)'; x.shadowBlur = 28; x.shadowOffsetY = 14; const g = x.createLinearGradient(X, Y, X + s, Y + s); g.addColorStop(0, '#CC3B03'); g.addColorStop(1, '#FF9A4D'); x.fillStyle = g; roundRect(x, X, Y, s, s, s * .29); x.fill(); x.restore();
-      if (label) { x.fillStyle = '#fff'; x.font = F(600, s * .4); x.textAlign = 'center'; x.fillText(label, X + s / 2, Y + s * .64); x.textAlign = 'left'; return; }
-      x.save(); x.translate(X + s * .25, Y + s * .25); x.scale(s * .5 / 24, s * .5 / 24); x.strokeStyle = '#fff'; x.lineWidth = 1.8; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D(path)); x.restore(); };
-    // pozadí + záře jako hero webu
-    x.fillStyle = th.bg; x.fillRect(0, 0, 1080, 1920);
-    { const g = x.createRadialGradient(540, 330, 0, 540, 330, 760); const col = dark ? '204,59,3' : '255,154,77'; g.addColorStop(0, `rgba(${col},${th.glow})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, 1080, 1200); }
-    // navbar
-    const logo = imgs[th.logo]; if (logo) x.drawImage(logo, 70, 70, 74 * 470 / 96, 74);
-    x.font = F(600, 30); const yl = `${YEAR}`; const yw = x.measureText(yl).width + 64; x.save(); x.strokeStyle = dark ? 'rgba(255,255,255,.2)' : 'rgba(23,23,23,.15)'; x.lineWidth = 2; x.fillStyle = dark ? 'rgba(255,255,255,.04)' : '#fff'; roundRect(x, 1010 - yw, 78, yw, 60, 30); x.fill(); x.stroke(); x.restore(); x.fillStyle = th.fg; x.fillText(yl, 1010 - yw + 32, 118);
-    // nadpis: mlžný titulek + psaný popisek
-    x.textAlign = 'center';
-    { const g = x.createLinearGradient(0, 230, 0, 560); g.addColorStop(0, th.fog); g.addColorStop(.72, th.fog); g.addColorStop(1, dark ? 'rgba(255,255,255,0)' : 'rgba(23,23,23,0)'); x.fillStyle = g; x.font = F(600, 168, '-8px'); x.fillText('Claude', 540, 378); x.fillText('Wrapped.', 540, 536); }
-    x.fillStyle = th.ac; x.font = SCRIPT(72); x.fillText(CS ? (firstName ? `${firstName} a rok s Claudem` : 'Můj rok s Claudem') : (firstName ? `${firstName}'s year with Claude` : 'My year with Claude'), 540, 640);
-    x.textAlign = 'left';
-    // osobnost = notifikační karta
+    const fitF = (txt, w, max, min, wt = 300) => { let s = max; x.font = F(wt, s); while (s > min && x.measureText(txt).width > w) { s -= 2; x.font = F(wt, s); } return s; };
+    const card = (X, Y, w, h, r = 56) => { x.save(); if (!th.dark) { x.shadowColor = 'rgba(11,11,12,.14)'; x.shadowBlur = 60; x.shadowOffsetY = 30; } const g = x.createLinearGradient(X, Y, X + w * .4, Y + h); g.addColorStop(0, th.card[0]); g.addColorStop(1, th.card[1]); x.fillStyle = g; roundRect(x, X, Y, w, h, r); x.fill(); x.restore(); x.save(); x.strokeStyle = th.stroke; x.lineWidth = 2; roundRect(x, X, Y, w, h, r); x.stroke(); x.restore(); };
+    const strokeIcon = (cx, cy, s, path, col) => { x.save(); x.translate(cx - s / 2, cy - s / 2); x.scale(s / 24, s / 24); x.strokeStyle = col; x.lineWidth = 1.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(new Path2D(path)); x.restore(); };
+    const ring = (cx, cy, r, path) => { x.save(); x.strokeStyle = th.ring; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); x.restore(); strokeIcon(cx, cy, r * .9, path, th.fg); };
+    const gradDot = (cx, cy, r, path) => { x.save(); if (!th.grad) { x.shadowColor = 'rgba(255,61,110,.5)'; x.shadowBlur = 30; x.shadowOffsetY = 12; } let g; if (th.grad) g = '#FFFFFF'; else { g = x.createLinearGradient(cx - r, cy - r, cx + r, cy + r); g.addColorStop(0, '#FFB27A'); g.addColorStop(.3, '#FF7021'); g.addColorStop(.62, '#FF3D6E'); g.addColorStop(1, '#6B3CF0'); } x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.restore(); strokeIcon(cx, cy, r * .9, path, th.grad ? '#0B0B0C' : '#FFFFFF'); };
+    const go = (cx, cy, r) => { x.fillStyle = th.goBg; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); strokeIcon(cx, cy, r * .95, 'M7 17 17 7M8 7h9v9', th.goFg); };
+    const eyebrow = (X, Y, txt, s = 24) => { x.save(); x.fillStyle = th.grad ? 'rgba(255,255,255,.3)' : 'rgba(255,112,33,.2)'; x.beginPath(); x.arc(X + 7, Y - s * .36, 14, 0, Math.PI * 2); x.fill(); x.fillStyle = th.grad ? '#FFFFFF' : '#FF7021'; x.beginPath(); x.arc(X + 7, Y - s * .36, 7, 0, Math.PI * 2); x.fill(); x.restore(); x.fillStyle = th.grey; x.font = MONO(s); x.fillText(txt.toUpperCase(), X + 34, Y); };
+    /* tečková čísla 5×7 jako na webu */
+    const dots = (s, X, Yb, em, col, dry) => { s = String(s).replace(/[\u00a0\u202f]/g, ' ').replace(/(\d)%/g, '$1 %'); const cell = .73 * em / 7, gap = .1 * em; let cx = X;
+      s.split(/([^0-9 ,.+\-%]+\.?)/).forEach(p => { if (!p) return;
+        if (/^[^0-9 ,.+\-%]/.test(p)) { x.font = F(400, .6 * em, '0px'); cx += .12 * em; if (!dry) { x.fillStyle = col; x.fillText(p, cx, Yb); } cx += x.measureText(p).width + .12 * em + gap; return; }
+        [...p].forEach(ch => { if (ch === ' ') { cx += .22 * em + gap; return; } const gl = DG[ch]; if (!gl) return;
+          if (!dry) { x.fillStyle = col; gl.forEach((row, yy) => [...row].forEach((v, xx) => { if (v === '#') { x.beginPath(); x.arc(cx + (xx + .5) * cell, Yb - .73 * em + (yy + .5) * cell, .38 * cell, 0, Math.PI * 2); x.fill(); } })); }
+          cx += gl[0].length * cell + gap; }); });
+      return cx - gap - X; };
+    // pozadí
+    if (th.grad) { const g = x.createLinearGradient(0, 0, 1080 * .62, 1920); [['#FFB27A', 0], ['#FF7021', .28], ['#FF3D6E', .58], ['#6B3CF0', 1]].forEach(([col, k]) => g.addColorStop(k, col)); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+      const w = x.createRadialGradient(200, 0, 0, 200, 0, 900); w.addColorStop(0, 'rgba(255,255,255,.3)'); w.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = w; x.fillRect(0, 0, 1080, 1920); }
+    else if (th.dark) { x.fillStyle = '#0B0B0C'; x.fillRect(0, 0, 1080, 1920);
+      [[180, 120, '255,112,33', .34], [980, 300, '107,60,240', .32], [540, 1920, '255,61,110', .16]].forEach(([cx, cy, col, a]) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, 760); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); }); }
+    else { const g = x.createRadialGradient(540, 0, 0, 540, 0, 1900); g.addColorStop(0, '#F7F7F8'); g.addColorStop(.55, '#E9E9EB'); g.addColorStop(1, '#DCDCDF'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920); }
+    // lišta: ikona + digital school, rok v pilulce
+    if (imgs.icon) x.drawImage(imgs.icon, 70, 66, 88, 88);
+    x.fillStyle = th.fg; x.font = F(400, 46, '-2.3px'); x.fillText('digital school', 176, 126);
+    x.font = MONO(26); const yl = `${YEAR}`; const yw = x.measureText(yl).width + 60; x.save(); x.fillStyle = th.dark ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.7)'; x.strokeStyle = th.stroke; x.lineWidth = 2; roundRect(x, 1010 - yw, 80, yw, 60, 30); x.fill(); x.stroke(); x.restore(); x.fillStyle = th.fg; x.fillText(yl, 1010 - yw + 30, 120);
+    // nadpis: popisek s tečkou, dva řádky (druhý šedý, rok v přechodu)
+    eyebrow(72, 300, tr(`My year with Claude · Claude Code`, `Můj rok s Claudem · Claude Code`));
+    x.fillStyle = th.fg; const ts = fitF('Claude Wrapped', 940, 156, 90); x.font = F(300, ts); x.fillText('Claude Wrapped', 64, 300 + ts * 1.02);
+    { const pre = CS ? (firstName ? `${firstName}, rok ` : 'Můj rok ') : (firstName ? `${firstName}'s year ` : 'My year '); const yr = `${YEAR}.`;
+      let s2 = ts; x.font = F(300, s2); while (s2 > 70 && x.measureText(pre + yr).width > 940) { s2 -= 2; x.font = F(300, s2); }
+      const y2 = 300 + ts * 1.02 + s2 * 1.0; x.fillStyle = th.grey3; x.fillText(pre, 64, y2); const pw = x.measureText(pre).width, yw2 = x.measureText(yr).width;
+      if (th.grad) x.fillStyle = '#FFFFFF'; else { const g = x.createLinearGradient(64 + pw, 0, 64 + pw + yw2, 0); g.addColorStop(0, th.dark ? '#FFB27A' : '#FF7021'); g.addColorStop(1, '#FF3D6E'); x.fillStyle = g; } x.fillText(yr, 64 + pw, y2); }
+    // osobnost = widget
     const p = D.personality || {};
-    card(70, 710, 940, 230);
-    appIcon(112, 760, 128, IC.spark);
-    x.fillStyle = th.grey; x.font = META(24); x.fillText(tr('MY CLAUDE PERSONALITY', 'MOJE CLAUDE OSOBNOST'), 280, 790);
-    x.fillStyle = th.fg; const ps = fitF(p.name || 'The Builder', 690, 70, 40); x.font = F(600, ps); x.fillText(p.name || 'The Builder', 278, 790 + ps + 8);
-    x.fillStyle = th.ac; x.font = F(500, 32); x.fillText(ell((p.legend || []).map(l => l.word).join(' · ') || (p.tagline || ''), 690), 280, 905);
+    card(70, 690, 940, 240);
+    gradDot(166, 810, 64, IC.spark);
+    x.fillStyle = th.grey; x.font = MONO(21); x.fillText(tr('MY CLAUDE PERSONALITY', 'MOJE CLAUDE OSOBNOST'), 262, 776);
+    x.fillStyle = th.fg; const ps = fitF(p.name || 'The Builder', 600, 74, 40); x.font = F(300, ps); x.fillText(p.name || 'The Builder', 258, 776 + ps * .98 + 6);
+    x.fillStyle = th.ac; x.font = F(400, 30); x.fillText(ell((p.legend || []).map(l => l.word).join(' · ') || (p.tagline || ''), 640), 262, 892);
+    go(950, 750, 30);
     // dva seznamy
     const nm = s => s.replace(/^anthropic-skills:/, '');
-    const listCard = (X, title, items) => { card(X, 980, 455, 330); x.fillStyle = th.grey; x.font = META(22); x.fillText(title, X + 40, 1040);
-      items.slice(0, 3).forEach((it, i) => { const y = 1085 + i * 74; if (i) { x.fillStyle = th.cardLine; x.fillRect(X + 40, y - 14, 375, 2); }
-        x.fillStyle = i ? (dark ? 'rgba(255,255,255,.08)' : 'rgba(23,23,23,.05)') : (dark ? 'rgba(204,59,3,.25)' : 'rgba(204,59,3,.1)'); x.beginPath(); x.arc(X + 64, y + 30, 24, 0, Math.PI * 2); x.fill();
-        x.fillStyle = i ? th.fg : th.ac; x.font = F(600, 24); x.textAlign = 'center'; x.fillText(`${i + 1}`, X + 64, y + 39); x.textAlign = 'left';
-        x.fillStyle = th.fg; x.font = F(600, 32); x.fillText(ell(it, 310), X + 104, y + 42); }); };
+    const listCard = (X, title, items) => { card(X, 960, 455, 330); x.fillStyle = th.grey; x.font = MONO(21); x.fillText(title, X + 40, 1022);
+      items.slice(0, 3).forEach((it, i) => { const y = 1062 + i * 74; if (i) { x.fillStyle = th.line; x.fillRect(X + 40, y - 8, 375, 2); }
+        x.fillStyle = i ? th.grey3 : th.ac; x.font = MONO(24); x.fillText(String(i + 1).padStart(2, '0'), X + 40, y + 46);
+        x.fillStyle = th.fg; x.font = F(400, 34); x.fillText(ell(it, 290), X + 112, y + 47); }); };
     const genres = (D.useCases || []).filter(u => u.name !== 'Everything else').map(u => u.name);
     if ((D.models || []).length) listCard(70, tr('TOP MODELS', 'MODELY'), D.models.map(m => m.name)); else listCard(70, tr('TOP GENRES', 'ŽÁNRY'), genres.map(genre));
     const sk = (D.skills || []).length ? D.skills.map(s => '/' + nm(s.name)) : (D.slash || []).length ? D.slash.map(s => '/' + s.name) : (D.tools || []).map(t => t.name);
     if (sk.length) listCard(555, (D.skills || []).length ? tr('TOP SKILLS', 'SKILLY') : (D.slash || []).length ? tr('TOP COMMANDS', 'PŘÍKAZY') : tr('TOP TOOLS', 'NÁSTROJE'), sk);
     else if (CH) listCard(555, tr('IN THE CLAUDE APP', 'V APLIKACI CLAUDE'), [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')]);
-    // statistiky = karty z telefonu
+    // statistiky = widgety s tečkovými čísly
     const stats = [[IC.clock, useMin ? tr('Minutes with Claude', 'Minut s Claudem') : tr('Hours with Claude', 'Hodin s Claudem'), fmt(timeN)], [IC.chat, tr('Prompts sent', 'Odeslaných promptů'), fmt(T.prompts)], [IC.calendar, tr('Days active', 'Aktivních dní'), fmt(T.activeDays)],
-      D.value?.topPct != null ? [IC.trophy, tr('Claude Code users', 'Uživatelů Claude Code'), `Top ${dec(D.value.topPct)}${CS ? '\u00a0%' : '%'}`] : T.tokens ? [IC.coins, tr('Tokens', 'Tokeny'), short(T.tokens)] : [IC.layers, CH ? tr('Chats', 'Chaty') : tr('Sessions', 'Relace'), fmt(T.chats || T.sessions)]];
-    stats.forEach(([ico, l, v], i) => { const sx = 70 + (i % 2) * 485, sy = 1340 + Math.floor(i / 2) * 205; card(sx, sy, 455, 190, 48);
-      appIcon(sx + 36, sy + 34, 56, ico); x.fillStyle = th.fg; x.font = F(600, 28); x.fillText(l, sx + 110, sy + 72);
-      const vs = fitF(v, 380, 72, 40); x.font = F(600, vs); x.fillText(v, sx + 36, sy + 160); });
-    // top žánr
-    const g = (D.useCases || []).find(u => u.name !== 'Everything else');
-    x.textAlign = 'center'; x.font = F(600, 32); const gt = ell(g ? genre(g.name) : 'Building', 520); x.fillStyle = th.fg; x.fillText(gt, 540, 1868); x.fillStyle = th.ac; x.font = SCRIPT(46); x.fillText(tr('(top genre)', '(hlavní žánr)'), 540, 1822); x.textAlign = 'left';
-    // patička
-    x.fillStyle = th.grey; x.font = META(20); x.fillText('WEBYSTUDIO.CZ', 70, 1866); x.textAlign = 'right'; x.fillText('/CLAUDE-WRAPPED', 1010, 1866); x.textAlign = 'left';
+      D.value?.topPct != null ? [IC.trophy, tr('Claude Code users', 'Uživatelů Claude Code'), `Top ${dec(D.value.topPct)}${CS ? ' %' : '%'}`] : T.tokens ? [IC.coins, tr('Tokens', 'Tokeny'), short(T.tokens)] : [IC.layers, CH ? tr('Chats', 'Chaty') : tr('Sessions', 'Relace'), fmt(T.chats || T.sessions)]];
+    stats.forEach(([ico, l, v], i) => { const sx = 70 + (i % 2) * 485, sy = 1320 + Math.floor(i / 2) * 210; card(sx, sy, 455, 192, 48);
+      ring(sx + 66, sy + 64, 32, ico); x.fillStyle = th.fg; x.font = F(400, 28); x.fillText(ell(l, 300), sx + 116, sy + 74);
+      let em = 96; while (em > 40 && dots(v, 0, 0, em, '', true) > 380) em -= 4; dots(v, sx + 36, sy + 164, em, th.fg); });
+    // hlavní žánr + patička
+    const gg = (D.useCases || []).find(u => u.name !== 'Everything else');
+    eyebrow(72, 1798, tr('Top genre', 'Hlavní žánr'), 21);
+    x.fillStyle = th.fg; x.font = F(300, 46); x.fillText(ell(gg ? genre(gg.name) : 'Building', 560), 70, 1862);
+    x.fillStyle = th.grey; x.font = MONO(20); x.textAlign = 'right'; x.fillText('DIGITALSCHOOL.CZ', 1010, 1820); x.fillText('/CLAUDE-WRAPPED', 1010, 1858); x.textAlign = 'left';
     return c;
   }
   function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
@@ -908,7 +966,7 @@ const Card = (() => {
       sw.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); theme = +b.dataset.i; sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(el); Music.tap(); });
       el.querySelector('#saveBtn').onclick = e => { e.stopPropagation(); if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `claude-wrapped-${YEAR}.png`; a.click(); };
       el.querySelector('#shareBtn').onclick = async e => { e.stopPropagation(); if (!blob) return; const file = new File([blob], `claude-wrapped-${YEAR}.png`, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: tr(`My ${YEAR} Claude Wrapped`, `Můj Claude Wrapped ${YEAR}`), text: tr(`My ${YEAR} Claude Wrapped. Made with /claude-wrapped by Weby Studio`, `Můj Claude Wrapped ${YEAR}. Udělané přes /claude-wrapped od Weby Studia`) }); } catch {} }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: tr(`My ${YEAR} Claude Wrapped`, `Můj Claude Wrapped ${YEAR}`), text: tr(`My ${YEAR} Claude Wrapped. Made with /claude-wrapped by Digital School`, `Můj Claude Wrapped ${YEAR}. Udělané přes /claude-wrapped od Digital School`) }); } catch {} }
         else { el.querySelector('#saveBtn').click(); } };
       el.querySelector('#replayBtn').onclick = e => { e.stopPropagation(); Player.go(1); };
       render(el);
@@ -920,9 +978,12 @@ const Card = (() => {
 const Player = (() => {
   const stage = $('#stage'), host = $('#slides'), barsEl = $('#bars');
   let idx = 0, t0 = 0, elapsed = 0, paused = false, raf = 0, holdTimer = 0, held = false, started = false, waitUntil = 0;
-  host.innerHTML = S.map((s, i) => `<section class="slide ${P[s.theme].dark ? 'dark' : ''}" data-i="${i}" style="background:${P[s.theme].bg};color:${P[s.theme].fg}"><div class="glow"></div>${s.html()}</section>`).join('');
+  host.innerHTML = S.map((s, i) => `<section class="slide ${P[s.theme].dark ? 'dark' : ''} ${P[s.theme].grad ? 'grad' : ''}" data-i="${i}" style="background:${P[s.theme].bg};color:${P[s.theme].fg}"><div class="glow"></div>${s.html()}</section>`).join('');
   barsEl.innerHTML = S.map(() => '<div class="bar"><i></i></div>').join('');
   const slides = [...host.children], fills = [...barsEl.querySelectorAll('i')];
+  /* krátké zvýraznění v nadpisu = přechod jako „grafiku.“ na webu, delší dovětek šedě */
+  host.querySelectorAll('.hd .o').forEach(o => { if (o.querySelector('[data-count]') || o.textContent.trim().split(/\s+/).length <= 2) o.classList.add('kw'); });
+  host.querySelectorAll('.dotn').forEach(dotify);
   /* nadpisy max 2 řádky (i česky, i na mobilu): když se nevejdou, zmenší se */
   function fitHeads() {
     const W = stage.clientWidth || 1;
@@ -937,8 +998,8 @@ const Player = (() => {
 
   function countUp(el) {
     el.querySelectorAll('[data-count]').forEach(n => { const to = +n.dataset.count || 0; const delay = parseFloat(getComputedStyle(n).animationDelay) || parseFloat(getComputedStyle(n.closest('.a,.pop') || n).animationDelay) || 0;
-      const dur = 1400, st = performance.now() + delay * 1000; n.textContent = '0';
-      const step = now => { const k = Math.min(1, Math.max(0, (now - st) / dur)); const e = 1 - Math.pow(1 - k, 4); n.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+      const dur = 1400, st = performance.now() + delay * 1000; const dn = n.closest('.dotn'); const put = v => { if (dn) n.innerHTML = dots(fmt(v)); else n.textContent = fmt(v); }; put(0);
+      const step = now => { const k = Math.min(1, Math.max(0, (now - st) / dur)); const e = 1 - Math.pow(1 - k, 4); put(to * e); if (k < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step); });
   }
   function fillBars(el) { el.querySelectorAll('[data-w]').forEach(f => { f.style.width = '0'; setTimeout(() => f.style.width = f.dataset.w + '%', 700); }); }
@@ -950,7 +1011,7 @@ const Player = (() => {
     el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
     const pal = P[s.theme];
     stage.style.color = pal.fg; $('#chrome').style.color = pal.fg; barsEl.style.color = pal.fg; stage.classList.toggle('dark-ui', !!pal.dark); stage.style.setProperty('--slide-bg', pal.bg);
-    $('#backdrop').style.background = `radial-gradient(circle at 50% 20%, rgba(255,154,77,.9), transparent 55%)`;
+    $('#backdrop').style.background = pal.grad ? pal.bg : `radial-gradient(circle at 30% 20%, rgba(255,112,33,.8), transparent 45%), radial-gradient(circle at 75% 30%, rgba(107,60,240,.6), transparent 45%)`;
     fills.forEach((f, j) => f.style.width = j < idx ? '100%' : '0');
     elapsed = 0; t0 = performance.now(); waitUntil = 0;
     if (s.enter) s.enter(el);
