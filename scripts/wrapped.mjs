@@ -363,6 +363,8 @@ const data = {
   },
   firstPrompt: A.firstPrompt ? { date: dayKey(new Date(A.firstPrompt.ts)), text: A.firstPrompt.text, project: A.firstPrompt.project } : null,
   entrypoints: A.entrypoints || {},
+  lang: (v => (v === 'en' ? 'en' : 'cs'))(arg('lang', 'cs')),
+  gender: (v => (v === 'f' || v === 'm' ? v : null))(arg('gender', null)),
   personality: { key: persona.key, name: persona.name, tagline: persona.tagline, desc: persona.desc, colors: persona.colors, runnerUp: runnerUp.name,
     code, legend: code.split('').map(c => ({ letter: c, word: codeLegend[c][0], line: codeLegend[c][1] })),
     traits: [

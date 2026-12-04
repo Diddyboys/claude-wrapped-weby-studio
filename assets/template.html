@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -134,7 +134,7 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .li .num.o{background:rgba(204,59,3,.1);color:var(--primary)}
 .dark .li .num.o{background:rgba(204,59,3,.25);color:#FF7A3D}
 /* pruhy */
-.barrow{display:grid;grid-template-columns:27cqw 1fr 11cqw;align-items:center;gap:3cqw;padding:2.2cqw 0}
+.barrow{display:grid;grid-template-columns:27cqw 1fr 11cqw;align-items:center;gap:3cqw;padding:1.9cqw 0}
 .barrow .lab{font-weight:600;font-size:3.6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
 .barrow .val{font-weight:600;font-size:3.2cqw;text-align:right;font-variant-numeric:tabular-nums;color:var(--grey)}
 .dark .barrow .val{color:rgba(255,255,255,.6)}
@@ -207,6 +207,14 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .paused-ind{position:absolute;inset:0;display:none;place-items:center;z-index:45;pointer-events:none}
 .paused .paused-ind{display:grid}
 .paused-ind span{background:#fff;color:var(--ink);font-size:3.2cqw;font-weight:600;padding:3cqw 5.4cqw;border-radius:99cqw;border:1px solid var(--divider);box-shadow:var(--shadow-soft)}
+
+/* přepínač jazyka = LanguageSwitch z webu */
+.lsw{display:inline-flex;align-items:center;height:10.3cqw;padding:1cqw;border-radius:99cqw;border:1px solid var(--divider);background:rgba(23,23,23,.04);position:relative;z-index:36}
+.lsw button{all:unset;cursor:pointer;height:100%;padding:0 3.6cqw;border-radius:99cqw;display:grid;place-items:center;font-size:3.3cqw;font-weight:600;color:var(--subtle);transition:color .2s,background .2s}
+.lsw button.on{background:#fff;color:var(--ink);box-shadow:0 .5cqw 1.6cqw -.5cqw rgba(23,23,23,.35)}
+.ai{box-shadow:0 1.6cqw 3.6cqw -1.6cqw rgba(251,78,12,.9),inset 0 1px 0 rgba(255,255,255,.22)}
+.ai svg{stroke-width:1.8}
+.dark .ai{box-shadow:0 1.2cqw 3cqw -1.6cqw rgba(251,78,12,.55),inset 0 1px 0 rgba(255,255,255,.22)}
 </style>
 </head>
 <body>
@@ -243,25 +251,79 @@ if (!D || params.has('demo')) D = DEMO;
 const MUTED_START = params.has('mute');
 const LOGO_DARK = "__WS_LOGO_DARK__", LOGO_LIGHT = "__WS_LOGO_LIGHT__", LOGO_ACCENT = "__WS_LOGO_ACCENT__";
 
+/* ============================== language (cs / en) ============================== */
+const LANG = (() => { const q = params.get('lang'); if (q === 'cs' || q === 'en') return q; try { const s = localStorage.getItem('cw-lang'); if (s === 'cs' || s === 'en') return s; } catch {} return D.lang === 'en' ? 'en' : 'cs'; })();
+const CS = LANG === 'cs';
+document.documentElement.lang = LANG;
+const tr = (en, cs) => CS ? cs : en;
+/* rod podle jména (Matija = kluk), přepnout jde ?rod=f|m nebo --gender */
+const FEM = (() => { const q = params.get('rod') || D.gender; if (q === 'f') return true; if (q === 'm') return false;
+  const n = String(D.name || '').trim().toLowerCase(); if (!n) return false;
+  const male = ['matija','jirka','honza','kuba','sasha','nikita','luca','andrea','mischa','misha','ilja','ilya','jura','sava','kosta','toma','franta','pepa','venca','mira','jarda','olda','ruda','standa','vojta'];
+  const fem = ['kiki','mary','nikol','ester','ruth','dagmar','miriam','karin','carmen','ingrid','sharon','jasmine','abigail','rachel','caroline','emily','sophie','chloe','zoe','nicole','michelle','isabel','elizabeth'];
+  if (male.includes(n)) return false; if (fem.includes(n)) return true; return /[aeiy]$/.test(n) && !/(ie|ey)$/.test(n); })();
+const g = (m, f) => FEM ? f : m;
+
 /* ============================== helpers ============================== */
 const $ = s => document.querySelector(s);
-const fmt = n => Math.round(n || 0).toLocaleString('en-US');
+const LOC = CS ? 'cs-CZ' : 'en-US';
+const fmt = n => Math.round(n || 0).toLocaleString(LOC);
+const dec = (x, d = 1) => CS ? x.toFixed(d).replace(/\.0$/, '').replace('.', ',') : x.toFixed(d).replace(/\.0$/, '');
 const short = n => { n = n || 0; const a = Math.abs(n);
-  if (a >= 1e12) return (n/1e12).toFixed(1).replace(/\.0$/,'')+'T';
-  if (a >= 1e9) return (n/1e9).toFixed(1).replace(/\.0$/,'')+'B';
-  if (a >= 1e6) return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';
-  if (a >= 1e4) return (n/1e3).toFixed(0)+'K';
+  if (a >= 1e12) return dec(n/1e12) + tr('T', ' bil.');
+  if (a >= 1e9) return dec(n/1e9) + tr('B', ' mld.');
+  if (a >= 1e6) return dec(n/1e6) + tr('M', ' mil.');
+  if (a >= 1e4) return (n/1e3).toFixed(0) + tr('K', ' tis.');
   return fmt(n); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = CS ? ['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'] : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_GEN = ['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+const MON3 = CS ? ['led','úno','bře','dub','kvě','čvn','čvc','srp','zář','říj','lis','pro'] : MONTHS.map(m => m.slice(0, 3));
+const DAYS = CS ? ['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY3 = CS ? ['Ne','Po','Út','St','Čt','Pá','So'] : DAYS.map(d => d.slice(0, 3));
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const dt = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
-const dateLong = k => { const d = dt(k); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
-const pct = x => { const p = x*100; return p >= 10 ? Math.round(p)+'%' : p >= 1 ? p.toFixed(1).replace(/\.0$/,'')+'%' : '<1%'; };
+const dateLong = k => { const d = dt(k); return CS ? `${d.getDate()}. ${MONTHS_GEN[d.getMonth()]}` : `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
+const pct = x => { const p = x*100; const s = p >= 10 ? String(Math.round(p)) : p >= 1 ? dec(p) : '<1'; return s + (CS ? ' %' : '%'); };
+const usd = n => CS ? `${fmt(n)} $` : `$${fmt(n)}`;
 const bigSize = (str, max = 46) => Math.min(max, 150 / Math.max(1, String(str).length));
-const plural = (n, w, ws) => `${fmt(n)} ${n === 1 ? w : (ws || w + 's')}`;
+/* počty: pl(n, ['den','dny','dní'], ['day','days']) */
+const word = (n, cs, en) => { n = Math.abs(Math.round(n || 0)); if (!CS) return n === 1 ? en[0] : (en[1] || en[0] + 's'); return n === 1 ? cs[0] : n >= 2 && n <= 4 ? cs[1] : cs[2]; };
+const pl = (n, cs, en) => `${fmt(n)} ${word(n, cs, en)}`;
+const W_CS = { day: ['den','dny','dní'], session: ['relace','relace','relací'], prompt: ['prompt','prompty','promptů'], chat: ['chat','chaty','chatů'], artifact: ['artefakt','artefakty','artefaktů'], project: ['projekt','projekty','projektů'], time: ['krát','krát','krát'], kind: ['druh','druhy','druhů'], hour: ['hodina','hodiny','hodin'], minute: ['minuta','minuty','minut'] };
+const plural = (n, w, ws) => pl(n, W_CS[w] || [w, w, w], [w, ws]);
 const T = D.totals || {};
 const YEAR = D.year;
+{ const pi = document.querySelector('.paused-ind span'); if (pi) pi.textContent = tr('PAUSED', 'PAUZA'); }
+
+/* ============================== data translations (cs) ============================== */
+const GENRE_CS = { 'Building apps & sites': 'Weby a aplikace', 'Fixing bugs': 'Opravy chyb', 'Automation & agents': 'Automatizace a agenti', 'Writing & content': 'Psaní a obsah', 'Data & analysis': 'Data a analýzy', 'Research & learning': 'Rešerše a učení', 'Design & media': 'Design a média', 'DevOps & setup': 'DevOps a nastavení', 'Refactoring & cleanup': 'Refaktoring a úklid', 'Testing & review': 'Testy a revize', 'Everything else': 'Ostatní' };
+const genre = n => CS ? (GENRE_CS[n] || n) : n;
+const CLOCK_CS = { 'Night Owl': 'noční sova', 'Early Bird': 'ranní ptáče', 'Morning Builder': 'dopolední směna', 'Afternoon Grinder': 'odpolední tah', 'Evening Shipper': 'večerní finiš' };
+const PERSONA_CS = {
+  architect: [['Architekt','Architektka'], 'Přicházíš stavět. A stavíš hodně.', 'Většina času s Claudem padne na tvorbu: nové soubory, velké úpravy, celé systémy. Ty kreslíš plány, Claude pokládá cihly.'],
+  owl: [['Noční sova','Noční sova'], 'Nejlepší nápady chodí po setmění.', 'Velká část promptů odchází po deváté večer. Zatímco ostatní spí, vy dva dodáváte.'],
+  lark: [['Ranní ptáče','Ranní ptáče'], 'Káva, pak Claude.', 'Nejlepší práci máš hotovou dřív, než ostatní otevřou notebook. Kouzla se dějí ráno.'],
+  delegator: [['Šéf týmu','Šéfka týmu'], 'Proč jet sólo, když můžeš mít tým?', 'Subagenty spouštíš jako manažer s neomezeným rozpočtem. Claude pro tebe není chat, ale celý tým.'],
+  shipper: [['Doručovatel','Doručovatelka'], 'Co není commitnuté, jako by nebylo.', 'Tvoje relace končí commitem. Claude je pro tebe kolega, který musí věci dotáhnout ven.'],
+  toolsmith: [['Nástrojář','Nástrojářka'], 'Stavíš nástroje, které staví věci.', 'Skilly, slash příkazy a konektory řídí tvoji práci. Z Clauda je tvůj vlastní stroj na míru.'],
+  marathoner: [['Maratonec','Maratonkyně'], 'Relaci nezačínáš. Stěhuješ se do ní.', 'Tvoje relace jsou dlouhé a jdou do hloubky. Když se pustíš do problému, zůstáváš u něj až do konce.'],
+  speedrunner: [['Speedrunner','Speedrunnerka'], 'Zadat, hotovo, další.', 'Spousta krátkých a ostrých relací. Přesně víš, co chceš, řekneš si o to a jedeš dál.'],
+  wordsmith: [['Mistr slova','Mistryně slova'], 'Tvoje klávesnice má hlas.', 'Scénáře, posty, maily a osnovy. Claude je pro tebe víc parťák na psaní než na kód.'],
+  detective: [['Detektiv','Detektivka'], 'Žádná chyba ti neuteče.', 'Rok ve znamení hledání, co je rozbité a proč. Chybové hlášky tě neděsí, ukazují ti, kam se dívat.'],
+  explorer: [['Objevitel','Objevitelka'], 'Nový projekt při každém mrknutí.', 'Projektů máš víc, než kolik jich většina lidí potká za celou kariéru. Zvědavost je tvůj operační systém.'],
+  diplomat: [['Diplomat','Diplomatka'], 'Slušnost i ke strojům.', '„Prosím“ a „děkuju“ používáš skoro nejvíc ze všech. Až AI převezme vládu, jsi na seznamu hodných.'],
+};
+const PERSONA_EN_KEY = { 'The Architect':'architect','The Night Owl':'owl','The Early Bird':'lark','The Delegator':'delegator','The Shipper':'shipper','The Toolsmith':'toolsmith','The Marathoner':'marathoner','The Speedrunner':'speedrunner','The Wordsmith':'wordsmith','The Detective':'detective','The Explorer':'explorer','The Diplomat':'diplomat' };
+const personaName = (key, en) => CS && PERSONA_CS[key] ? g(...PERSONA_CS[key][0]) : en;
+const LEGEND_CS = { Builder: ['Tvůrce','Tvůrkyně'], Reader: ['Čtenář','Čtenářka'], Delegator: ['Delegátor','Delegátorka'], Solo: ['Sólo','Sólo'], Owl: ['Sova','Sova'], Lark: ['Skřivan','Skřivan'], Marathon: ['Maraton','Maraton'], Quick: ['Rychlovka','Rychlovka'] };
+const TRAIT_CS = { Builder: 'Tvorba', 'Night owl': 'Noční práce', Delegator: 'Delegování', Marathoner: 'Vytrvalost' };
+if (CS && D.personality) { const p = D.personality, c = PERSONA_CS[p.key];
+  D.personality = { ...p, name: c ? g(...c[0]) : p.name, tagline: c ? c[1] : p.tagline, desc: c ? c[2] : p.desc,
+    runnerUp: p.runnerUp ? personaName(PERSONA_EN_KEY[p.runnerUp], p.runnerUp) : p.runnerUp,
+    legend: (p.legend || []).map(l => ({ ...l, word: LEGEND_CS[l.word] ? g(...LEGEND_CS[l.word]) : l.word })),
+    traits: (p.traits || []).map(t => ({ ...t, label: TRAIT_CS[t.label] || t.label })) }; }
+if (CS && D.clock) D.clock = { ...D.clock, label: CLOCK_CS[D.clock.label] || D.clock.label, peakLabel: `${D.clock.peakHour ?? 12}:00` };
 
 /* ============================== palette ============================== */
 const P = {
@@ -369,31 +431,33 @@ const hours = T.activeHours || 0;
 const useMin = hours < 2, timeN = useMin ? Math.max(1, T.minutes || Math.round(hours * 60)) : hours, timeU = useMin ? 'minutes' : 'hours';
 
 /* ============================== web components (webystudio.cz) ============================== */
+/* čárové ikony 24×24 ve stylu webu (lucide, tah 1.7) */
 const IC = {
-  sparkles:'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z M19 3v4 M21 5h-4',
-  clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',
-  calendar:'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M4 10h16 M8 3v4 M16 3v4',
-  message:'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
-  cpu:'M7 7h10v10H7z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M2 9h3 M2 15h3 M19 9h3 M19 15h3',
-  folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-  repeat:'M17 2l4 4-4 4 M3 11V9a3 3 0 0 1 3-3h15 M7 22l-4-4 4-4 M21 13v2a3 3 0 0 1-3 3H3',
-  wrench:'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z',
-  code:'M16 18l6-6-6-6 M8 6l-6 6 6 6',
-  moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+  spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z',
+  clock:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  calendar:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z',
+  chat:'M4 5h16v11H9l-4 4V5Z',
+  folder:'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+  repeat:'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3',
+  code:'M9 8l-4 4 4 4M15 8l4 4-4 4',
   bolt:'M13 2 4 14h6l-1 8 9-12h-6l1-8Z',
-  dollar:'M12 2v20 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
-  trophy:'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 5h3v2a3 3 0 0 1-3 3 M7 5H4v2a3 3 0 0 0 3 3',
-  heart:'M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z',
-  book:'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
-  git:'M6 3v12 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 9a9 9 0 0 1-9 9',
-  users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
-  x:'M18 6 6 18 M6 6l12 12',
-  pen:'M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
-  layers:'M12 2 2 7l10 5 10-5z M2 17l10 5 10-5 M2 12l10 5 10-5',
-  play:'M7 4v16l13-8z',
-  arrow:'M5 12h14M13 6l6 6-6 6',
-  music:'M9 18V5l12-2v13 M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
-  lock:'M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4',
+  trend:'M22 7l-8.5 8.5-5-5L2 17M16 7h6v6',
+  coins:'M8 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8',
+  trophy:'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0V2Z',
+  heart:'M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.1 3 5.5l7 7Z',
+  book:'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2ZM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z',
+  commit:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 12h6M15 12h6',
+  users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  stop:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15 9l-6 6M9 9l6 6',
+  pen:'M4 20h4L19 9a2 2 0 0 0-3-3L5 17v3ZM14 6l3 3',
+  layers:'M12 3 2 8l10 5 10-5-10-5ZM2 13l10 5 10-5M2 18l10 5 10-5',
+  rocket:'M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5',
+  play:'M8 5v14l11-7L8 5Z',
+  music:'M9 18V5l12-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  lock:'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-3.5-3.5',
+  type:'M4 7V4h16v3M9 20h6M12 4v16',
+  terminal:'M4 17l6-6-6-6M12 19h8',
 };
 const ic = k => `<svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>`;
 const ai = (k, cls = '') => `<span class="ai ${cls}">${ic(k)}</span>`;
@@ -403,35 +467,35 @@ const head = ({ eb, h, lead, d = 0, sm = false }) => `<div class="center" style=
   ${eb ? `<div class="eb a" style="--d:${(d + .05).toFixed(2)}s">(${eb})</div>` : ''}
   ${h ? `<div class="hd ${sm ? 'sm' : ''} a" style="--d:${(d + .12).toFixed(2)}s;margin-top:1.2cqw">${h}</div>` : ''}
   ${lead ? `<div class="lead a" style="--d:${(d + .22).toFixed(2)}s;margin-top:3.6cqw">${lead}</div>` : ''}</div>`;
-const notif = ({ icon, meta = 'Claude Wrapped', time = 'now', title, text, d = .6, stack = true, num }) => `<div class="${stack ? 'stack ' : ''}a" style="--d:${d}s"><div class="card notif">${num ? `<span class="ai n">${num}</span>` : ai(icon)}<span class="tx"><span class="mt"><span>${meta}</span><i></i><span>${time}</span></span><span class="tt">${title}</span>${text ? `<span class="ot">${text}</span>` : ''}</span></div></div>`;
+const notif = ({ icon, meta = 'Claude Wrapped', time = tr('now', 'teď'), title, text, d = .6, stack = true, num }) => `<div class="${stack ? 'stack ' : ''}a" style="--d:${d}s"><div class="card notif">${num ? `<span class="ai n">${num}</span>` : ai(icon)}<span class="tx"><span class="mt"><span>${meta}</span><i></i><span>${time}</span></span><span class="tt">${title}</span>${text ? `<span class="ot">${text}</span>` : ''}</span></div></div>`;
 const stat = ({ icon, label, v, count, dl, q, qo, d = .6, cls = '' }) => `<div class="card stat pop ${cls}" style="--d:${d}s"><div class="lb">${icon ? ai(icon) : ''}<span>${label}</span></div><div class="v" style="${String(v ?? '').length > 7 ? 'font-size:6.2cqw' : ''}"><span ${count != null ? `data-count="${count}"` : ''}>${count != null ? 0 : v}</span>${dl ? `<span class="dl">${dl}</span>` : ''}</div>${q ? `<div class="q ${qo ? 'o' : ''}">${q}</div>` : ''}</div>`;
 const fog = (txt, size, d = .3, extra = '') => `<div class="fog a" style="--d:${d}s;font-size:${size}cqw;${extra}">${txt}</div>`;
+const langSwitch = () => `<span class="lsw" id="langSwitch"><button data-l="cs" class="${CS ? 'on' : ''}">CZ</button><button data-l="en" class="${CS ? '' : 'on'}">EN</button></span>`;
+const hUnit = n => useMin ? word(n, W_CS.minute, ['minute', 'minutes']) : word(n, W_CS.hour, ['hour', 'hours']);
 
 // 1. Cover = hero webu
 add({ id: 'cover', theme: 'cream', dur: 0, energy: 0, html: () => `
   <div class="content center" style="margin-top:-12cqw">
     <div class="a" style="--d:.05s;display:flex;align-items:center;justify-content:space-between;width:100%">
-      <span style="display:flex;align-items:center;gap:2cqw;font:600 4.8cqw/1 var(--display);letter-spacing:-.02em"><span style="width:7.6cqw;height:7.6cqw;display:block">__WS_MARK_SVG__</span>Weby <b style="font-weight:600;color:var(--primary);margin-left:-1cqw">Studio</b><span style="margin-left:-2cqw">.</span></span>
-      <span class="btn out" style="height:9.6cqw;padding:0 4.4cqw;font-size:3.4cqw;cursor:default">${YEAR}</span>
+      <span style="display:flex;align-items:center;gap:2cqw;font:600 4.8cqw/1 var(--display);letter-spacing:-.02em"><span style="width:7.6cqw;height:7.6cqw;display:block">__WS_MARK_SVG__</span><span>Weby <b style="font-weight:600;color:var(--primary)">Studio</b>.</span></span>
+      ${langSwitch()}
     </div>
     <div class="spacer" style="flex:.55"></div>
-    ${fog(`Your ${YEAR}<br>Claude<br>Wrapped.`, 16.4, .15, 'white-space:normal')}
-    <div class="script a mt2" style="--d:.3s">${firstName ? esc(firstName) + ', this is your year.' : 'This is your year.'}</div>
-    <div class="lead a" style="--d:.4s;margin-top:2.4cqw;max-width:78cqw">Every session, every prompt and every late night with Claude, wrapped into one story.</div>
-    <div class="btnrow a mt3" style="--d:.5s"><button class="btn pri" id="startBtn">${ic('play')}Let's go</button><span class="btn out" id="coverSound">${ic('music')}Sound on</span></div>
-    <div class="badges a" style="--d:.6s;margin-top:3.4cqw"><span>${CHECK}Runs locally</span><span>${CHECK}Nothing uploaded</span><span>${CHECK}Free</span></div>
+    ${fog(tr(`Your ${YEAR} Claude Wrapped.`, `Claude Wrapped ${YEAR}.`), 15, .15, 'white-space:normal;text-wrap:balance').replace('class="fog a"', 'class="fog fit a"')}
+    <div class="script a mt2" style="--d:.3s">${CS ? 'Tohle je tvůj rok.' : firstName ? esc(firstName) + ', this is your year.' : 'This is your year.'}</div>
+    <div class="lead a" style="--d:.4s;margin-top:2.4cqw;max-width:80cqw">${tr('Every session, every prompt and every late night with Claude, wrapped into one story.', 'Každá relace, každý prompt a každá dlouhá noc s Claudem v jednom příběhu.')}</div>
+    <div class="btnrow a mt3" style="--d:.5s"><button class="btn pri" id="startBtn">${ic('play')}${tr("Let's go", 'Jdeme na to')}</button><span class="btn out" id="coverSound">${ic('music')}${tr('Sound on', 'Se zvukem')}</span></div>
+    <div class="badges a" style="--d:.6s;margin-top:3.4cqw"><span>${CHECK}${tr('Runs locally', 'Běží u tebe')}</span><span>${CHECK}${tr('Nothing uploaded', 'Nic se neodesílá')}</span><span>${CHECK}${tr('Free', 'Zdarma')}</span></div>
     <div class="spacer"></div>
-    <div style="width:100%;display:grid;gap:4.6cqw">
-      ${notif({ icon: 'sparkles', title: 'Your year is ready', text: 'Tap play to start', d: .8 })}
-    </div>
+    <div style="width:100%">${notif({ icon: 'rocket', title: tr('Your year is ready', 'Tvůj rok je připravený'), text: tr('Tap play to start', 'Klikni a začni'), d: .8 })}</div>
   </div>` });
 
 // 2. Intro
 add({ id: 'intro', theme: 'cream', dur: 6000, energy: 1, html: () => `
   <div class="content" style="justify-content:center">
-    ${head({ eb: 'the year in review', h: `${YEAR} was a big year for <span class="o">you and Claude</span>.` })}
-    <div class="script a center mt3" style="--d:1.2s">You asked. Claude built.</div>
-    <div class="lead a center" style="--d:1.5s;margin-top:2cqw">Let's look back at all of it.</div>
+    ${head({ eb: tr('the year in review', 'ohlédnutí za rokem'), h: tr(`${YEAR} was a big year for <span class="o">you and Claude</span>.`, `${YEAR} byl velký rok <span class="o">pro tebe a&nbsp;Clauda</span>.`) })}
+    <div class="script a center mt3" style="--d:1.2s">${tr('You asked. Claude built.', 'Zadání od tebe. Práce od Clauda.')}</div>
+    <div class="lead a center" style="--d:1.5s;margin-top:2cqw">${tr("Let's look back at all of it.", 'Pojďme se na to podívat.')}</div>
   </div>` });
 
 // 3. First prompt
@@ -439,10 +503,11 @@ if (D.firstPrompt) {
   const fp = D.firstPrompt;
   add({ id: 'first', theme: 'violet', dur: 8000, energy: 1, html: () => `
     <div class="content">
-      ${head({ eb: 'where it started', h: `${dateLong(fp.date)}. Your <span class="o">first prompt</span>.`, sm: true, lead: D.coverage && D.coverage.partial ? 'As far back as your history on this computer goes.' : `The very first thing you asked Claude in ${YEAR}.` })}
-      <div class="win a mt3" style="--d:.6s"><div class="top"><span class="dots"><i></i><i></i><i></i></span><span class="url">${ic('lock').replace('<svg', '<svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"')}claude code</span><span style="width:12cqw"></span></div><pre><span style="color:var(--primary)">&gt; </span><span id="typed"></span><span class="cur"></span></pre></div>
+      ${head({ eb: tr('where it started', 'kde to začalo'), h: tr(`${dateLong(fp.date)}. Your <span class="o">first prompt</span>.`, `${dateLong(fp.date)}. Tvůj <span class="o">první prompt</span>.`), sm: true,
+        lead: D.coverage && D.coverage.partial ? tr('As far back as your history on this computer goes.', 'Tak daleko sahá historie na tomhle počítači.') : tr(`The very first thing you asked Claude in ${YEAR}.`, `Úplně první zadání pro Clauda v roce ${YEAR}.`) })}
+      <div class="win a mt3" style="--d:.6s"><div class="top"><span class="dots"><i></i><i></i><i></i></span><span class="url">${ic('terminal').replace('<svg', '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')}claude code</span><span style="width:12cqw"></span></div><pre><span style="color:var(--primary)">&gt; </span><span id="typed"></span><span class="cur"></span></pre></div>
       <div class="spacer"></div>
-      ${fp.project ? notif({ icon: 'folder', meta: 'Project', time: dateLong(fp.date), title: esc(fp.project), text: 'Everything after started with that line', d: 1.2 }) : ''}
+      ${fp.project ? notif({ icon: 'folder', meta: tr('Project', 'Projekt'), time: dateLong(fp.date), title: esc(fp.project), text: tr('Everything after started with that line', 'Tímhle řádkem to všechno začalo'), d: 1.2 }) : ''}
     </div>`,
     enter(el) { const s = fp.text.length > 150 ? fp.text.slice(0, 147) + '...' : fp.text; const out = el.querySelector('#typed'); out.textContent = ''; let i = 0; clearInterval(this._t);
       setTimeout(() => { this._t = setInterval(() => { out.textContent = s.slice(0, ++i); if (i >= s.length) clearInterval(this._t); }, Math.max(18, Math.min(70, 1800 / s.length))); }, 900); } });
@@ -453,17 +518,18 @@ add({ id: 'days', theme: 'cream', dur: 8500, energy: 2, html: () => {
   const vals = Object.values(D.heat || {}).sort((a, b) => a - b); const q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
   const q1 = q(.25), q2 = q(.5), q3 = q(.8);
   const col = v => !v ? 'rgba(23,23,23,.06)' : v <= q1 ? 'rgba(204,59,3,.22)' : v <= q2 ? 'rgba(204,59,3,.45)' : v <= q3 ? 'rgba(204,59,3,.75)' : '#CC3B03';
-  const months = MONTHS.map((mn, m) => { const first = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate(); const cells = [];
-    for (let i = 0; i < first.getDay(); i++) cells.push('<i style="visibility:hidden"></i>');
+  const months = MON3.map((mn, m) => { const first = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate(); const cells = [];
+    const lead = CS ? (first.getDay() + 6) % 7 : first.getDay();
+    for (let i = 0; i < lead; i++) cells.push('<i style="visibility:hidden"></i>');
     for (let d = 1; d <= days; d++) { const k = `${YEAR}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; cells.push(`<i style="background:${col((D.heat || {})[k] || 0)};--d:${(0.5 + m*0.1 + d*0.005).toFixed(3)}s"></i>`); }
-    return `<div class="mon"><div class="mn">${mn.slice(0,3)}</div><div class="cal">${cells.join('')}</div></div>`; }).join('');
+    return `<div class="mon"><div class="mn">${mn}</div><div class="cal">${cells.join('')}</div></div>`; }).join('');
   return `<div class="content">
-    ${head({ eb: 'showing up', h: `You opened Claude on <span class="o">${fmt(T.activeDays)}</span> days.` })}
+    ${head({ eb: tr('showing up', 'pravidelnost'), h: tr(`You opened Claude on <span class="o">${fmt(T.activeDays)}</span> days.`, `<span class="o">${pl(T.activeDays, W_CS.day, ['day'])}</span> s&nbsp;Claudem.`) })}
     <div class="card months a mt3" style="--d:.4s">${months}</div>
     <div class="spacer"></div>
     <div class="stats">
-      ${stat({ icon: 'calendar', label: 'Days active', count: T.activeDays, q: `in ${YEAR}`, d: 2 })}
-      ${T.longestStreak > 1 ? stat({ icon: 'bolt', label: 'Longest streak', v: plural(T.longestStreak, 'day'), q: T.streakEnd ? 'ending ' + dateLong(T.streakEnd) : 'in a row', qo: true, d: 2.15 }) : ''}
+      ${stat({ icon: 'calendar', label: tr('Days active', 'Aktivní dny'), count: T.activeDays, q: tr(`in ${YEAR}`, `v roce ${YEAR}`), d: 2 })}
+      ${T.longestStreak > 1 ? stat({ icon: 'bolt', label: tr('Longest streak', 'Nejdelší série'), v: pl(T.longestStreak, W_CS.day, ['day']), q: T.streakEnd ? tr('ending ', 'skončila ') + dateLong(T.streakEnd) : tr('in a row', 'v řadě'), qo: true, d: 2.15 }) : ''}
     </div>
   </div>`; } });
 
@@ -477,28 +543,28 @@ add({ id: 'days', theme: 'cream', dur: 8500, energy: 2, html: () => {
   opts = opts.map(v => ({ v, right: v === actual })).sort(() => Math.random() - .5);
   add({ id: 'quiz', theme: 'violet', dur: 0, energy: 2, quiz: true, html: () => `
     <div class="content">
-      ${head({ eb: 'quick game', h: `How many ${useHours ? 'hours' : 'prompts'} do you think you ${useHours ? 'spent with Claude' : 'sent'}?`, sm: true, lead: 'Pick one. The real number is coming.' })}
+      ${head({ eb: tr('quick game', 'rychlá hra'), h: useHours ? tr('How many hours do you think you spent with Claude?', 'Kolik hodin jste letos spolu podle tebe strávili?') : tr('How many prompts do you think you sent?', 'Kolik promptů podle tebe letos odešlo?'), sm: true, lead: tr('Pick one. The real number is coming.', 'Vyber si. Skutečné číslo přijde hned.') })}
       <div class="spacer"></div>
-      <div class="opts">${opts.map((o, i) => `<button class="opt a" style="--d:${.5 + i*.15}s" data-right="${o.right}"><span>${fmt(o.v)}${useHours ? ' hours' : ''}</span><span class="mark"></span></button>`).join('')}</div>
+      <div class="opts">${opts.map((o, i) => `<button class="opt a" style="--d:${.5 + i*.15}s" data-right="${o.right}"><span>${useHours ? pl(o.v, W_CS.hour, ['hour']) : fmt(o.v)}</span><span class="mark"></span></button>`).join('')}</div>
       <div class="script center mt2" id="quizMsg" style="min-height:11cqw"></div>
     </div>`,
     enter(el) { el.querySelectorAll('.opt').forEach(b => { b.classList.remove('right', 'wrong'); b.disabled = false; b.querySelector('.mark').textContent = ''; b.onclick = (e) => {
       e.stopPropagation(); if (el.dataset.done) return; el.dataset.done = 1; const ok = b.dataset.right === 'true';
       el.querySelectorAll('.opt').forEach(x => { if (x.dataset.right === 'true') { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; } else x.classList.add('wrong'); });
-      el.querySelector('#quizMsg').textContent = ok ? 'Nailed it. You know yourself.' : 'Not quite. Here is the real one.';
+      el.querySelector('#quizMsg').textContent = ok ? tr('Nailed it. You know yourself.', 'Trefa. Znáš se dobře.') : tr('Not quite. Here is the real one.', 'Skoro. Tady je skutečné číslo.');
       ok ? Music.sparkle() : Music.tap(); Player.resumeAfter(2400); }; }); delete el.dataset.done; el.querySelector('#quizMsg').textContent = ''; } });
 }
 
 // 6. Hours reveal
 add({ id: 'hours', theme: 'cream', dur: 8000, energy: 3, cue: 'impact', html: () => `
   <div class="content center">
-    ${head({ eb: 'time well spent', h: 'You spent' })}
+    ${head({ eb: tr('time well spent', 'čas s Claudem'), h: tr('You spent', 'Spolu jste strávili') })}
     <div class="fog a" style="--d:.35s;font-size:${Math.min(48, bigSize(fmt(timeN), 52) * 1.05)}cqw;margin-top:2cqw" data-count="${timeN}">0</div>
-    <div class="hd sm a" style="--d:.5s;margin-top:-1cqw">${timeU} <span class="o">with Claude</span>.</div>
+    <div class="hd sm a" style="--d:.5s;margin-top:1.4cqw">${hUnit(timeN)} <span class="o">${tr('with Claude', 's&nbsp;Claudem')}</span>.</div>
     <div class="spacer"></div>
     <div class="stats" style="width:100%">
-      ${stat({ icon: 'clock', label: hours >= 48 ? 'Full days' : 'Workdays', v: hours >= 48 ? fmt(Math.round(hours / 24)) : fmt(Math.max(1, Math.round(hours / 8))), q: hours >= 48 ? 'around the clock' : '8 hours each', d: 1.5 })}
-      ${T.claudeHours > hours * 1.15 ? stat({ icon: 'cpu', label: 'Claude worked', v: fmt(T.claudeHours) + ' h', q: 'sessions ran side by side', qo: true, d: 1.65 }) : stat({ icon: 'message', label: CH && !T.codeSessions ? 'Chats' : 'Sessions', v: fmt(T.sessions || T.chats), q: 'opened this year', d: 1.65 })}
+      ${stat({ icon: 'clock', label: hours >= 48 ? tr('Full days', 'Celé dny') : tr('Workdays', 'Pracovní dny'), v: hours >= 48 ? fmt(Math.round(hours / 24)) : fmt(Math.max(1, Math.round(hours / 8))), q: hours >= 48 ? tr('around the clock', 'nonstop, ve dne i v noci') : tr('8 hours each', 'po 8 hodinách'), d: 1.5 })}
+      ${T.claudeHours > hours * 1.15 ? stat({ icon: 'bolt', label: tr('Claude worked', 'Claude pracoval'), v: fmt(T.claudeHours) + ' h', q: tr('sessions ran side by side', 'víc relací souběžně'), qo: true, d: 1.65 }) : stat({ icon: 'chat', label: tr('Sessions', 'Relace'), v: fmt(T.sessions || T.chats), q: tr('opened this year', 'za letošek'), d: 1.65 })}
     </div>
   </div>` });
 
@@ -507,13 +573,14 @@ add({ id: 'hours', theme: 'cream', dur: 8000, energy: 3, cue: 'impact', html: ()
   const novels = (T.claudeWords || 0) / 80000;
   const nBooks = Math.max(1, Math.min(36, Math.round(novels)));
   const bookColors = ['#171717','#CC3B03','#3A3A3A','#B5B5B3','#E0561C','#6B6B6B','#DADAD8'];
+  const nv = Math.round(novels);
   add({ id: 'words', theme: 'pink', dur: 8500, energy: 3, html: () => `
     <div class="content">
-      ${head({ eb: 'the conversation', h: `You sent <span class="o" data-count="${T.prompts}">0</span> prompts.`, lead: `And Claude wrote back <b>${short(T.claudeWords)} words</b>.` })}
+      ${head({ eb: tr('the conversation', 'konverzace'), h: tr(`You sent <span class="o" data-count="${T.prompts}">0</span> prompts.`, `<span class="o" data-count="${T.prompts}">0</span> ${word(T.prompts, W_CS.prompt, ['prompt'])} od tebe.`), lead: tr(`And Claude wrote back <b>${short(T.claudeWords)} words</b>.`, `Claude odpověděl <b>${short(T.claudeWords)} slov</b>.`) })}
       <div class="spacer"></div>
       <div class="card a" style="--d:1.2s;padding-top:6cqw">
         <div class="books">${Array.from({ length: nBooks }, (_, i) => `<i style="height:${(nBooks > 18 ? 12 : 18) + (i*37)%(nBooks > 18 ? 8 : 14)}cqw;background:${bookColors[i % bookColors.length]};--d:${(1.6 + i*0.06).toFixed(2)}s"></i>`).join('')}</div>
-        <div class="notif" style="padding-top:3.6cqw">${ai('book')}<span class="tx"><span class="mt"><span>Your shelf</span></span><span class="tt">${novels >= 1 ? `About ${fmt(Math.round(novels))} novel${Math.round(novels) === 1 ? '' : 's'} of words` : `${fmt(T.claudeWords)} words`}</span><span class="ot">Written just for you</span></span></div>
+        <div class="notif" style="padding-top:3.6cqw">${ai('book')}<span class="tx"><span class="mt"><span>${tr('Your shelf', 'Tvoje knihovna')}</span></span><span class="tt">${novels >= 1 ? tr(`About ${fmt(nv)} novel${nv === 1 ? '' : 's'} of words`, `Slova na zhruba ${pl(nv, ['román','romány','románů'], ['novel'])}`) : tr(`${fmt(T.claudeWords)} words`, `${fmt(T.claudeWords)} slov`)}</span><span class="ot">${tr('Written just for you', 'Napsané jen pro tebe')}</span></span></div>
       </div>
     </div>` });
 }
@@ -522,19 +589,19 @@ add({ id: 'hours', theme: 'cream', dur: 8000, energy: 3, cue: 'impact', html: ()
 if (topModel) {
   add({ id: 'model-tease', theme: 'night', dur: 3800, energy: 2, cue: 'riser', html: () => `
     <div class="content" style="justify-content:center">
-      ${head({ eb: 'drumroll', h: `Out of every model you used, <span class="o">one was your favorite</span>.`, sm: true })}
+      ${head({ eb: tr('drumroll', 'víření bubnů'), h: tr(`Out of every model you used, <span class="o">one was your favorite</span>.`, `Ze všech modelů, které letos pracovaly, <span class="o">jeden vede</span>.`), sm: true })}
     </div>` });
   const all = D.models.slice(0, 5);
   const maxShare = D.models[0].share || 1;
   const longest = topModel.name.split(' ').reduce((a, w) => w.length > a.length ? w : a, '');
   add({ id: 'model', theme: 'cream', dur: 9000, energy: 4, cue: 'impact', html: () => `
     <div class="content center">
-      ${head({ eb: 'your top model' })}
-      ${fog(topModel.name.split(' ').map(esc).join('<br>'), Math.min(30, bigSize(longest, 40)), .25, 'margin-top:2cqw')}
-      <div class="lead a" style="--d:.8s;margin-top:2cqw"><b>${pct(topModel.share)}</b> of everything Claude did for you ran on ${esc(topModel.name)}.</div>
+      ${head({ eb: tr('your top model', 'tvůj model roku') })}
+      ${fog(topModel.name.split(' ').map(esc).join('<br>'), Math.min(25, bigSize(longest, 34)), .25, 'margin-top:1cqw')}
+      <div class="lead a" style="--d:.8s;margin-top:2cqw">${tr(`<b>${pct(topModel.share)}</b> of everything Claude did for you ran on ${esc(topModel.name)}.`, `<b>${pct(topModel.share)}</b> veškeré práce pro tebe běželo na ${esc(topModel.name)}.`)}</div>
       <div class="spacer"></div>
-      ${all.length > 1 ? `<div class="card a" style="--d:1.3s;width:100%;padding:3.4cqw 5cqw;text-align:left">
-        <div class="meta" style="padding:1cqw 0 1.4cqw">Your lineup</div>
+      ${all.length > 1 ? `<div class="card a" style="--d:1.3s;width:100%;padding:2.6cqw 5cqw;text-align:left">
+        <div class="meta" style="padding:1cqw 0 .6cqw">${tr('Your lineup', 'Tvoje sestava')}</div>
         ${all.map((m, i) => `<div class="barrow"><span class="lab">${esc(m.name)}</span><span class="track"><span class="fill ${i ? '' : 'o'}" data-w="${Math.max(3, m.share / maxShare * 100)}"></span></span><span class="val">${pct(m.share)}</span></div>`).join('')}
       </div>` : ''}
     </div>` });
@@ -545,8 +612,8 @@ if ((D.projects || []).length > 1) {
   const [p1, ...rest] = D.projects;
   add({ id: 'projects', theme: 'violet', dur: 8500, energy: 3, html: () => `
     <div class="content">
-      ${head({ eb: 'your top projects', h: `The places you kept <span class="o">coming back to</span>.`, sm: true })}
-      <div class="mt3">${notif({ num: '1', meta: 'Project no. 1', time: plural(p1.sessions, 'session'), title: esc(p1.name), text: `${fmt(p1.hours)} hours together`, d: .5 })}</div>
+      ${head({ eb: tr('your top projects', 'tvoje projekty'), h: tr(`The places you kept <span class="o">coming back to</span>.`, `Projekty, ke kterým <span class="o">se to pořád vracelo</span>.`), sm: true })}
+      <div class="mt3">${notif({ num: '1', meta: tr('Project no. 1', 'Projekt č. 1'), time: plural(p1.sessions, 'session'), title: esc(p1.name), text: tr(`${fmt(p1.hours)} hours together`, `${pl(p1.hours, W_CS.hour, ['hour'])} spolu`), d: .5 })}</div>
       <div class="card list a mt3" style="--d:.9s">${rest.map((p, i) => `<div class="li"><span class="num">${i+2}</span><span class="t"><b>${esc(p.name)}</b><small>${plural(p.prompts, 'prompt')} · ${plural(p.sessions || 0, 'session')}</small></span><span class="r">${fmt(p.hours)} h</span></div>`).join('')}</div>
     </div>` });
 }
@@ -555,17 +622,17 @@ if ((D.projects || []).length > 1) {
 if (CH && CH.conversations) {
   add({ id: 'chat', theme: 'cream', dur: 9000, energy: 3, html: () => `
     <div class="content center">
-      ${head({ eb: 'in the Claude app', h: 'You started' })}
+      ${head({ eb: tr('in the Claude app', 'v aplikaci Claude'), h: tr('You started', 'Založené chaty') })}
       <div class="fog a" style="--d:.35s;font-size:${bigSize(fmt(CH.conversations), 34)}cqw;margin-top:2cqw" data-count="${CH.conversations}">0</div>
-      <div class="hd sm a" style="--d:.5s">chats <span class="o">with Claude</span>.</div>
+      <div class="hd sm a" style="--d:.5s">${tr('chats <span class="o">with Claude</span>.', 'konverzací <span class="o">s&nbsp;Claudem</span>.')}</div>
       <div class="spacer"></div>
       <div class="stats" style="width:100%;text-align:left">
-        ${stat({ icon: 'message', label: 'Messages', count: CH.messages, q: 'back and forth', d: .9 })}
-        ${CH.artifacts ? stat({ icon: 'layers', label: 'Artifacts', count: CH.artifacts, q: 'Claude made for you', qo: true, d: 1.05 }) : ''}
-        ${CH.projects ? stat({ icon: 'folder', label: 'Projects', v: fmt(CH.projects), q: 'you set up', d: 1.2 }) : ''}
-        ${CH.attachments ? stat({ icon: 'book', label: 'Files', count: CH.attachments, q: 'you shared', d: 1.35 }) : ''}
+        ${stat({ icon: 'chat', label: tr('Messages', 'Zprávy'), count: CH.messages, q: tr('back and forth', 'tam a zpátky'), d: .9 })}
+        ${CH.artifacts ? stat({ icon: 'layers', label: tr('Artifacts', 'Artefakty'), count: CH.artifacts, q: tr('Claude made for you', 'od Clauda pro tebe'), qo: true, d: 1.05 }) : ''}
+        ${CH.projects ? stat({ icon: 'folder', label: tr('Projects', 'Projekty'), v: fmt(CH.projects), q: tr('you set up', 'založené'), d: 1.2 }) : ''}
+        ${CH.attachments ? stat({ icon: 'book', label: tr('Files', 'Soubory'), count: CH.attachments, q: tr('you shared', 'sdílené'), d: 1.35 }) : ''}
       </div>
-      ${CH.longest ? `<div class="lead a mt2" style="--d:1.9s">Your longest chat, <b>"${esc(CH.longest.name)}"</b>, went ${fmt(CH.longest.messages)} messages deep.</div>` : ''}
+      ${CH.longest ? `<div class="lead a mt2" style="--d:1.9s">${tr(`Your longest chat, <b>"${esc(CH.longest.name)}"</b>, went ${fmt(CH.longest.messages)} messages deep.`, `Nejdelší chat <b>„${esc(CH.longest.name)}“</b> má ${pl(CH.longest.messages, ['zprávu','zprávy','zpráv'], ['message'])}.`)}</div>` : ''}
     </div>` });
 }
 
@@ -574,12 +641,13 @@ if (CH && CH.conversations) {
   const list = (D.skills || []).length ? D.skills : (D.slash || []);
   if (list.length) {
     const nm = s => s.replace(/^anthropic-skills:/, '');
+    const isSk = (D.skills || []).length;
     add({ id: 'skills', theme: 'cream', dur: 8500, energy: 3, html: () => `
       <div class="content">
-        ${head({ eb: 'on repeat', h: `Your most-played <span class="o">${(D.skills || []).length ? 'skills' : 'commands'}</span>.`, sm: true })}
-        <div class="card list a mt3" style="--d:.5s">${list.slice(0, 5).map((s, i) => `<div class="li">${i ? `<span class="num">${i+1}</span>` : ai('repeat', 'sm')}<span class="t"><b>/${esc(nm(s.name))}</b><small>${i ? 'played' : 'your song of the year'}</small></span><span class="r">${fmt(s.count)}×</span></div>`).join('')}</div>
+        ${head({ eb: tr('on repeat', 'pořád dokola'), h: tr(`Your most-played <span class="o">${isSk ? 'skills' : 'commands'}</span>.`, `Nejhranější <span class="o">${isSk ? 'skilly' : 'příkazy'}</span>.`), sm: true })}
+        <div class="card list a mt3" style="--d:.5s">${list.slice(0, 5).map((s, i) => `<div class="li">${i ? `<span class="num">${i+1}</span>` : ai('repeat', 'sm')}<span class="t"><b>/${esc(nm(s.name))}</b><small>${i ? tr('played', 'spuštění') : tr('your song of the year', 'tvoje píseň roku')}</small></span><span class="r">${fmt(s.count)}×</span></div>`).join('')}</div>
         <div class="spacer"></div>
-        <div class="script center a" style="--d:1.6s">/${esc(nm(list[0].name))} on repeat.</div>
+        <div class="script center a" style="--d:1.6s">/${esc(nm(list[0].name))} ${tr('on repeat.', 'pořád dokola.')}</div>
       </div>` });
   }
 }
@@ -587,12 +655,12 @@ if (CH && CH.conversations) {
 // 12. Tools
 if ((D.tools || []).length) {
   const tl = D.tools.slice(0, 6); const max = tl[0].count || 1;
-  const label = n => n === 'MCP' ? 'Connectors' : n === 'Task' || n === 'Agent' ? 'Subagents' : n;
+  const label = n => n === 'MCP' ? tr('Connectors', 'Konektory') : n === 'Task' || n === 'Agent' ? tr('Subagents', 'Subagenti') : n;
   add({ id: 'tools', theme: 'violet', dur: 8000, energy: 3, html: () => `
     <div class="content center">
-      ${head({ eb: "Claude's toolbox", h: `Your most-used tool was <span class="o">${esc(label(tl[0].name))}</span>.`, sm: true })}
+      ${head({ eb: tr("Claude's toolbox", 'Claudova výbava'), h: tr(`Your most-used tool was <span class="o">${esc(label(tl[0].name))}</span>.`, `Nejčastější nástroj: <span class="o">${esc(label(tl[0].name))}</span>.`), sm: true })}
       <div class="fog a" style="--d:.5s;font-size:${bigSize(fmt(tl[0].count), 30)}cqw;margin-top:3cqw" data-count="${tl[0].count}">0</div>
-      <div class="lead a" style="--d:.6s;margin-top:0">times Claude reached for it</div>
+      <div class="lead a" style="--d:.6s;margin-top:0">${tr('times Claude reached for it', 'krát po něm Claude sáhl')}</div>
       <div class="spacer"></div>
       <div class="card a" style="--d:1s;width:100%;padding:3.4cqw 5cqw;text-align:left">${tl.map((t, i) => `<div class="barrow"><span class="lab">${esc(label(t.name))}</span><span class="track"><span class="fill ${i ? '' : 'o'}" data-w="${Math.max(3, t.count / max * 100)}"></span></span><span class="val">${short(t.count)}</span></div>`).join('')}</div>
     </div>` });
@@ -608,7 +676,7 @@ if ((D.useCases || []).length) {
   const tot = uc.reduce((a, u) => a + u.share, 0) || 1;
   for (let scale = 1.0; scale > .3; scale -= .05) {
     circles = []; let ok = true;
-    uc.forEach((u, i) => { if (!ok) return; const r = Math.max(8.5, Math.sqrt(u.share / tot) * 44 * scale); let best = null;
+    uc.forEach((u, i) => { if (!ok) return; const r = Math.max(9.5, Math.sqrt(u.share / tot) * 44 * scale); let best = null;
       for (let a = 0; a < 6000 && !best; a++) { const ang = a * .23, rad = a * .012; const x = W/2 + Math.cos(ang) * rad, y = H/2 + Math.sin(ang) * rad;
         if (x - r < 0 || x + r > W || y - r < 0 || y + r > H) continue;
         if (circles.every(c => Math.hypot(c.x - x, c.y - y) >= c.r + r + 1.2)) best = { x, y, r }; }
@@ -616,9 +684,9 @@ if ((D.useCases || []).length) {
     if (ok) break; }
   add({ id: 'usecases', theme: 'cream', dur: 8500, energy: 3, html: () => `
     <div class="content center">
-      ${head({ eb: 'your genres', h: `Your top genre was <span class="o">${esc(top1.name)}</span>.`, sm: true, lead: `You used Claude for ${plural(D.useCases.length, 'kind')} of work.` })}
+      ${head({ eb: tr('your genres', 'tvoje žánry'), h: tr(`Your top genre was <span class="o">${esc(genre(top1.name))}</span>.`, `Hlavní žánr: <span class="o">${esc(genre(top1.name))}</span>.`), sm: true, lead: tr(`You used Claude for ${plural(D.useCases.length, 'kind')} of work.`, `Claude ti letos pomáhal s&nbsp;${D.useCases.length}&nbsp;${D.useCases.length === 1 ? 'druhem' : 'druhy'} práce.`) })}
       <div class="spacer"></div>
-      <div style="position:relative;width:${W}cqw;height:${H}cqw">${circles.map(c => `<div class="pop" style="--d:${.6 + c.i*.15}s;position:absolute;left:${c.x - c.r}cqw;top:${c.y - c.r}cqw;width:${2*c.r}cqw;height:${2*c.r}cqw;border-radius:50%;background:${cols[c.i]};color:${fg[c.i]};display:grid;place-items:center;text-align:center;padding:1.5cqw;${c.i >= 4 ? 'border:1px solid rgba(23,23,23,.1);box-shadow:var(--shadow-soft)' : c.i === 0 ? 'box-shadow:0 3cqw 7cqw -3cqw rgba(251,78,12,.7)' : ''}"><div><div style="font-weight:600;letter-spacing:-.04em;font-size:${Math.max(3, c.r/3)}cqw;line-height:1">${pct(c.u.share)}</div><div style="font-weight:500;font-size:${Math.max(2.3, c.r/7)}cqw;line-height:1.15;margin-top:.8cqw;opacity:.85">${esc(c.u.name)}</div></div></div>`).join('')}</div>
+      <div style="position:relative;width:${W}cqw;height:${H}cqw">${circles.map(c => `<div class="pop" style="--d:${.6 + c.i*.15}s;position:absolute;left:${c.x - c.r}cqw;top:${c.y - c.r}cqw;width:${2*c.r}cqw;height:${2*c.r}cqw;border-radius:50%;background:${cols[c.i]};color:${fg[c.i]};display:grid;place-items:center;text-align:center;padding:1.8cqw;${c.i >= 4 ? 'border:1px solid rgba(23,23,23,.1);box-shadow:var(--shadow-soft)' : c.i === 0 ? 'box-shadow:0 3cqw 7cqw -3cqw rgba(251,78,12,.7)' : ''}"><div><div style="font-weight:600;letter-spacing:-.04em;font-size:${Math.max(3, c.r/3)}cqw;line-height:1">${pct(c.u.share)}</div><div style="font-weight:500;font-size:${Math.max(2.2, Math.min(c.r/7, 3.4))}cqw;line-height:1.15;margin-top:.8cqw;opacity:.85;hyphens:auto;overflow-wrap:anywhere">${esc(genre(c.u.name))}</div></div></div>`).join('')}</div>
       <div class="spacer"></div>
     </div>` });
 }
@@ -628,7 +696,7 @@ if ((D.langs || []).length) {
   const L = D.langs.slice(0, 6); const lc = ['#CC3B03','#171717','#3A3A3A','#6B6B6B','#B5B5B3','#DADAD8'];
   add({ id: 'langs', theme: 'violet', dur: 7000, energy: 2, html: () => `
     <div class="content">
-      ${head({ eb: 'languages', h: `Your top language was <span class="o">${esc(L[0].name)}</span>.`, sm: true })}
+      ${head({ eb: tr('languages', 'jazyky'), h: tr(`Your top language was <span class="o">${esc(L[0].name)}</span>.`, `Nejčastější jazyk: <span class="o">${esc(L[0].name)}</span>.`), sm: true })}
       <div class="card a mt3" style="--d:.6s;padding:5cqw">
         <div style="display:flex;height:3.4cqw;border-radius:99cqw;overflow:hidden;gap:.6cqw">${L.map((l, i) => `<div style="flex:${l.share};background:${lc[i]};border-radius:99cqw"></div>`).join('')}</div>
         <div class="list" style="padding:2cqw 0 0">${L.map((l, i) => `<div class="li" style="padding:2.6cqw 0"><span style="width:3cqw;height:3cqw;border-radius:50%;background:${lc[i]};flex:none"></span><span class="t"><b>${esc(l.name)}</b></span><span class="r" style="color:var(--grey)">${pct(l.share)}</span></div>`).join('')}</div>
@@ -645,15 +713,15 @@ if ((D.langs || []).length) {
   const lbl = D.clock?.label || 'Builder';
   add({ id: 'clock', theme: 'night', dur: 8000, energy: 2, html: () => `
     <div class="content">
-      ${head({ eb: 'your Claude clock', h: `You're ${/^[aeiou]/i.test(lbl) ? 'an' : 'a'} <span class="o">${esc(lbl)}</span>.` })}
+      ${head({ eb: tr('your Claude clock', 'tvoje Claude hodiny'), h: tr(`You're ${/^[aeiou]/i.test(lbl) ? 'an' : 'a'} <span class="o">${esc(lbl)}</span>.`, `Tvůj rytmus: <span class="o">${esc(lbl)}</span>.`) })}
       <svg viewBox="0 0 100 100" class="mt2" style="width:74cqw;align-self:center;overflow:visible">
         <circle cx="50" cy="50" r="20" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.1)" stroke-width=".4"/>${bars}
         <text x="50" y="50" text-anchor="middle" fill="#FAFAF9" style="font:600 7px var(--display);letter-spacing:-.3px">${esc(D.clock?.peakLabel || '')}</text>
-        <text x="50" y="56.5" text-anchor="middle" fill="#FAFAF9" opacity=".55" style="font:500 2.8px var(--display);letter-spacing:.3px">PEAK HOUR</text>
-        ${[['12 am',50,1.5],['6 am',99,51],['12 pm',50,100.5],['6 pm',1,51]].map(([t,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#FAFAF9" opacity=".45" style="font:500 2.8px var(--display)">${t}</text>`).join('')}
+        <text x="50" y="56.5" text-anchor="middle" fill="#FAFAF9" opacity=".55" style="font:500 2.8px var(--display);letter-spacing:.3px">${tr('PEAK HOUR', 'ŠPIČKA')}</text>
+        ${(CS ? [['0:00',50,1.5],['6:00',99,51],['12:00',50,100.5],['18:00',1,51]] : [['12 am',50,1.5],['6 am',99,51],['12 pm',50,100.5],['6 pm',1,51]]).map(([t,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#FAFAF9" opacity=".45" style="font:500 2.8px var(--display)">${t}</text>`).join('')}
       </svg>
       <div class="spacer"></div>
-      ${topDay ? notif({ icon: 'calendar', meta: 'Busiest day', time: 'every week', title: topDay, text: 'Your favorite day to build', d: 1.8 }) : ''}
+      ${topDay ? notif({ icon: 'calendar', meta: tr('Busiest day', 'Nejsilnější den'), time: tr('every week', 'každý týden'), title: cap(topDay), text: tr('Your favorite day to build', 'Den, kdy se nejvíc tvoří'), d: 1.8 }) : ''}
     </div>` });
 }
 
@@ -661,14 +729,15 @@ if ((D.langs || []).length) {
 if (D.biggestDay) {
   const b = D.biggestDay, ls = D.longestSession;
   const lsTxt = ls && ls.minutes >= 30 ? (ls.minutes >= 120 ? `${Math.floor(ls.minutes/60)} h ${ls.minutes % 60} min` : `${ls.minutes} min`) : null;
+  const dn = DAYS[dt(b.date).getDay()];
   add({ id: 'bigday', theme: 'cream', dur: 8500, energy: 3, html: () => `
     <div class="content">
-      ${head({ eb: 'your biggest day', h: `${dateLong(b.date)} was <span class="o">a big one</span>.`, sm: true, lead: `A ${DAYS[dt(b.date).getDay()]} you'll remember.` })}
+      ${head({ eb: tr('your biggest day', 'tvůj největší den'), h: tr(`${dateLong(b.date)} was <span class="o">a big one</span>.`, `${dateLong(b.date)} byl <span class="o">velký den</span>.`), sm: true, lead: tr(`A ${dn} you'll remember.`, `${cap(dn)} na zapamatování.`) })}
       <div class="stats mt3">
-        ${stat({ icon: 'message', label: 'Prompts', count: b.prompts, q: 'in one day', qo: true, d: .7 })}
-        ${b.sessions ? stat({ icon: 'layers', label: sessWord[0].toUpperCase() + sessWord.slice(1), v: fmt(b.sessions), q: 'opened', d: .85 }) : stat({ icon: 'calendar', label: 'Day', v: DAYS[dt(b.date).getDay()].slice(0,3), q: dateLong(b.date), d: .85 })}
-        ${b.claudeHours ? stat({ icon: 'cpu', label: 'Claude work', v: b.claudeHours + ' h', q: b.hours && b.claudeHours > b.hours * 1.2 ? 'in ' + b.hours + ' real hours' : 'in one day', d: 1 }) : ''}
-        ${lsTxt ? stat({ icon: 'clock', label: 'Longest session', v: lsTxt, q: ls.project ? 'in ' + esc(ls.project) : '', d: 1.15 }) : ''}
+        ${stat({ icon: 'chat', label: tr('Prompts', 'Prompty'), count: b.prompts, q: tr('in one day', 'za jediný den'), qo: true, d: .7 })}
+        ${b.sessions ? stat({ icon: 'layers', label: tr('Sessions', 'Relace'), v: fmt(b.sessions), q: tr('opened', 'otevřené'), d: .85 }) : stat({ icon: 'calendar', label: tr('Day', 'Den'), v: DAY3[dt(b.date).getDay()], q: dateLong(b.date), d: .85 })}
+        ${b.claudeHours ? stat({ icon: 'bolt', label: tr('Claude work', 'Práce Clauda'), v: dec(b.claudeHours) + ' h', q: b.hours && b.claudeHours > b.hours * 1.2 ? tr('in ' + b.hours + ' real hours', 'za ' + dec(b.hours) + ' skutečných hodin') : tr('in one day', 'za jediný den'), d: 1 }) : ''}
+        ${lsTxt ? stat({ icon: 'clock', label: tr('Longest session', 'Nejdelší relace'), v: lsTxt, q: ls.project ? tr('in ', 'v projektu ') + esc(ls.project) : '', d: 1.15 }) : ''}
       </div>
     </div>` });
 }
@@ -677,28 +746,28 @@ if (D.biggestDay) {
 {
   const r = D.receipts || {};
   const all = [
-    { v: r.absolutelyRight, i: 'sparkles', l: '"You\'re absolutely right"', q: r.absolutelyRight ? (r.absolutelyRight > 50 ? 'It meant it every time.' : 'Claude is working on it.') : 'Claude grew up this year.', force: true },
-    { v: r.please, i: 'heart', l: 'times you said please', q: r.please ? 'Claude noticed.' : 'Not once. Bold.', force: true },
-    { v: r.interrupts, i: 'x', l: 'times you hit Esc', q: 'You know what you want.', force: true },
-    { v: r.thanks, i: 'heart', l: 'times you said thank you', q: 'Manners never go out of style.' },
-    { v: r.pushback, i: 'pen', l: 'times you said it was wrong', q: 'Keeping it honest.' },
-    { v: r.wow, i: 'sparkles', l: '"wow" or "perfect"', q: 'Those were good days.' },
-    { v: r.swears, i: 'bolt', l: 'times you swore', q: 'Happens to the best of us.' },
-    { v: T.commits, i: 'git', l: 'commits shipped', q: 'Out the door.' },
-    { v: T.subagents, i: 'users', l: 'subagents at work', q: 'Your own little team.' },
-    { v: T.linesWritten, i: 'code', l: 'lines Claude wrote', q: 'Line by line.' },
-    { v: r.allCaps, i: 'message', l: 'prompts in ALL CAPS', q: 'WE HEARD YOU.' },
+    { v: r.absolutelyRight, i: 'spark', l: tr('"You\'re absolutely right"', '„Máš naprostou pravdu“'), q: r.absolutelyRight ? (r.absolutelyRight > 50 ? tr('It meant it every time.', 'Pokaždé to myslel vážně.') : tr('Claude is working on it.', 'Claude na tom pracuje.')) : tr('Claude grew up this year.', 'Claude letos dospěl.'), force: true },
+    { v: r.please, i: 'heart', l: tr('times you said please', 'krát „prosím“'), q: r.please ? tr('Claude noticed.', 'Claude si všiml.') : tr('Not once. Bold.', 'Ani jednou. Odvážné.'), force: true },
+    { v: r.interrupts, i: 'stop', l: tr('times you hit Esc', 'krát přerušeno klávesou Esc'), q: tr('You know what you want.', 'Víš, co chceš.'), force: true },
+    { v: r.thanks, i: 'heart', l: tr('times you said thank you', 'krát „děkuju“'), q: tr('Manners never go out of style.', 'Slušnost nestárne.') },
+    { v: r.pushback, i: 'pen', l: tr('times you said it was wrong', 'krát „tohle je špatně“'), q: tr('Keeping it honest.', 'Upřímnost především.') },
+    { v: r.wow, i: 'spark', l: tr('"wow" or "perfect"', '„wow“ nebo „perfektní“'), q: tr('Those were good days.', 'To byly dobré dny.') },
+    { v: r.swears, i: 'bolt', l: tr('times you swore', 'sprostých slov'), q: tr('Happens to the best of us.', 'Stává se i nejlepším.') },
+    { v: T.commits, i: 'commit', l: tr('commits shipped', 'commitů venku'), q: tr('Out the door.', 'A je to venku.') },
+    { v: T.subagents, i: 'users', l: tr('subagents at work', 'subagentů v práci'), q: tr('Your own little team.', 'Vlastní malý tým.') },
+    { v: T.linesWritten, i: 'code', l: tr('lines Claude wrote', 'řádků od Clauda'), q: tr('Line by line.', 'Řádek po řádku.') },
+    { v: r.allCaps, i: 'type', l: tr('prompts in ALL CAPS', 'promptů VELKÝMI'), q: tr('WE HEARD YOU.', 'SLYŠELI JSME.') },
   ];
   const forced = all.filter(x => x.force);
   const extra = all.filter(x => !x.force && x.v > 0).sort((a, b) => (b.v > 999 ? 0 : b.v) - (a.v > 999 ? 0 : a.v)).slice(0, 3);
   const tiles = forced.concat(extra).slice(0, 6);
   add({ id: 'receipts', theme: 'violet', dur: 10000, energy: 3, html: () => `
     <div class="content">
-      ${head({ eb: 'the receipts', h: `We counted <span class="o">the little things</span> too.`, sm: true })}
-      <div class="stats mt3" style="flex:1;grid-auto-rows:1fr;gap:2.6cqw">${tiles.map((t, i) => `<div class="card stat pop" style="--d:${.5 + i*.18}s;padding:3.6cqw 4cqw">
-        <div class="lb">${ai(t.i)}<span class="v" style="margin:0;font-size:${(t.v||0) > 99999 ? 5.6 : 7}cqw" data-count="${t.v || 0}">0</span></div>
-        <div style="margin-top:2cqw;font-weight:600;font-size:3.3cqw;line-height:1.25;letter-spacing:-.01em">${esc(t.l)}</div>
-        <div class="q o">${esc(t.q)}</div></div>`).join('')}</div>
+      ${head({ eb: tr('the receipts', 'účtenky'), h: tr(`We counted <span class="o">the little things</span> too.`, `Spočítali jsme i <span class="o">drobnosti</span>.`), sm: true })}
+      <div class="stats mt2" style="flex:1;min-height:0;grid-auto-rows:1fr;gap:2.4cqw">${tiles.map((t, i) => `<div class="card stat pop" style="--d:${.5 + i*.18}s;padding:3cqw 3.6cqw">
+        <div class="lb">${ai(t.i)}<span class="v" style="margin:0;line-height:1.15;font-size:${(t.v||0) > 99999 ? 5.6 : 7}cqw" data-count="${t.v || 0}">0</span></div>
+        <div style="margin-top:1.6cqw;font-weight:600;font-size:3.2cqw;line-height:1.22;letter-spacing:-.01em">${esc(t.l)}</div>
+        <div class="q o" style="padding-top:1.2cqw;font-size:2.8cqw">${esc(t.q)}</div></div>`).join('')}</div>
     </div>` });
 }
 
@@ -706,14 +775,14 @@ if (D.biggestDay) {
 if ((D.value?.usd || 0) > 0) {
   add({ id: 'value', theme: 'ink', dur: 9000, energy: 4, cue: 'impact', html: () => `
     <div class="content center">
-      ${head({ eb: "the bill you didn't pay", h: 'At API prices, your year with Claude was worth', sm: true })}
-      <div class="fog a" style="--d:.5s;font-size:${D.value.usd >= 100000 ? 19 : 23}cqw;margin-top:4cqw;color:#fff;-webkit-mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.35) 100%)">$<span data-count="${D.value.usd}">0</span></div>
+      ${head({ eb: tr("the bill you didn't pay", 'účet, který nepřišel'), h: tr('At API prices, your year with Claude was worth', 'V cenách API by tvůj rok s&nbsp;Claudem stál'), sm: true })}
+      <div class="fog a" style="--d:.5s;font-size:${D.value.usd >= 100000 ? 18 : 21}cqw;margin-top:4cqw;color:#fff;-webkit-mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(to bottom,#000 60%,rgba(0,0,0,.35) 100%)">${CS ? '' : '$'}<span data-count="${D.value.usd}">0</span>${CS ? ' $' : ''}</div>
       <div class="spacer"></div>
       <div class="stats" style="width:100%;text-align:left">
-        ${stat({ icon: 'dollar', label: 'Per active day', v: '$' + fmt(D.value.perActiveDay), q: 'every day you showed up', d: 1.2 })}
-        ${stat({ icon: 'cpu', label: 'Tokens', v: short(T.tokens), q: 'read and written', qo: true, d: 1.35 })}
+        ${stat({ icon: 'trend', label: tr('Per active day', 'Za aktivní den'), v: usd(D.value.perActiveDay), q: tr('every day you showed up', 'za každý den s Claudem'), d: 1.2 })}
+        ${stat({ icon: 'coins', label: tr('Tokens', 'Tokeny'), v: short(T.tokens), q: tr('read and written', 'přečtené i napsané'), qo: true, d: 1.35 })}
       </div>
-      <div class="foot a" style="--d:1.8s">Estimate: your token counts times Anthropic's list prices per model. If you're on a subscription, this is not what you paid.</div>
+      <div class="foot a" style="--d:1.8s">${tr("Estimate: your token counts times Anthropic's list prices per model. If you're on a subscription, this is not what you paid.", 'Odhad: tvoje tokeny krát ceníkové ceny Anthropicu podle modelu. S předplatným tě to tolik nestálo.')}</div>
     </div>` });
 }
 
@@ -722,12 +791,12 @@ if (D.value?.topPct != null) {
   const tp = D.value.topPct; const lit = Math.max(1, Math.round(tp * 10));
   add({ id: 'toppct', theme: 'cream', dur: 9000, energy: 4, html: () => `
     <div class="content center">
-      ${head({ eb: 'how you stack up', h: "You're in the" })}
-      ${fog(`top ${tp}%`, 26, .4, 'margin-top:1cqw')}
-      <div class="hd sm a" style="--d:.7s;margin-top:-1cqw">of <span class="o">Claude Code users</span>.</div>
+      ${head({ eb: tr('how you stack up', 'jak si stojíš'), h: tr("You're in the", 'Patříš mezi') })}
+      ${fog(`top ${dec(tp)}${CS ? ' %' : '%'}`, 26, .4, 'margin-top:1cqw')}
+      <div class="hd sm a" style="--d:.7s;margin-top:1.4cqw">${tr('of <span class="o">Claude Code users</span>.', '<span class="o">uživatelů Claude Code</span>.')}</div>
       <div class="spacer"></div>
       <div class="card dots a" style="--d:1s;width:100%">${Array.from({ length: 1000 }, (_, i) => `<i class="${i < lit ? 'me' : ''}"></i>`).reverse().join('')}</div>
-      <div class="foot a" style="--d:1.6s">Estimated from your daily usage against Anthropic's published Claude Code benchmark (about $13 a day on average, under $30 for 90% of users). Each dot is 1 in 1,000.</div>
+      <div class="foot a" style="--d:1.6s">${tr("Estimated from your daily usage against Anthropic's published Claude Code benchmark (about $13 a day on average, under $30 for 90% of users). Each dot is 1 in 1,000.", 'Odhad podle tvého denního používání vůči průměru Claude Code, který zveřejnil Anthropic (zhruba 13 $ denně, u 90 % uživatelů pod 30 $). Každá tečka je 1 z 1 000.')}</div>
     </div>` });
 }
 
@@ -736,31 +805,31 @@ if (D.value?.topPct != null) {
   const p = D.personality || {};
   add({ id: 'persona-tease', theme: 'night', dur: 4200, energy: 2, cue: 'riser', html: () => `
     <div class="content" style="justify-content:center">
-      ${head({ eb: 'one more thing', h: `We figured out your <span class="o">Claude personality</span>.` })}
+      ${head({ eb: tr('one more thing', 'ještě jedna věc'), h: tr(`We figured out your <span class="o">Claude personality</span>.`, `Máme tvou <span class="o">Claude osobnost</span>.`) })}
     </div>` });
   const c1 = '#CC3B03', c2 = '#FF9A4D';
   add({ id: 'persona', theme: 'ink', dur: 11000, energy: 4, cue: 'impact', bg: c1, html: () => `
     <div class="aura"><i style="width:90cqw;height:90cqw;left:-10cqw;top:-30cqw;background:${c1}"></i><i style="width:60cqw;height:60cqw;right:-25cqw;top:10cqh;background:${c2};animation-delay:-3s;opacity:.6"></i></div>
     <div class="content">
-      ${head({ eb: 'your Claude personality', h: esc(p.name || 'The Builder'), lead: esc(p.tagline || '') })}
+      ${head({ eb: tr('your Claude personality', 'tvoje Claude osobnost'), h: esc(p.name || 'The Builder'), lead: esc(p.tagline || '') })}
       <div class="code mt3">${(p.legend || []).map((l, i) => `<div class="pop" style="--d:${1.1 + i*.12}s"><b>${l.letter}</b><small>${esc(l.word)}</small></div>`).join('')}</div>
       <div class="lead a center mt3" style="--d:1.7s">${esc(p.desc || '')}</div>
       <div class="spacer"></div>
-      ${(p.traits || []).length ? `<div class="card traits a" style="--d:2s">${p.traits.slice(0, 4).map(t => `<div class="trait"><span>${esc(t.label)}</span><span class="tm"><i style="width:${Math.round(Math.max(.04, Math.min(1, t.value || 0)) * 100)}%"></i></span><span>${Math.round(Math.min(1, t.value || 0) * 100)}%</span></div>`).join('')}</div>` : ''}
-      ${p.runnerUp ? `<div class="script center a mt2" style="--d:2.6s;font-size:6.4cqw">Runner-up: ${esc(p.runnerUp)}</div>` : ''}
+      ${(p.traits || []).length ? `<div class="card traits a" style="--d:2s">${p.traits.slice(0, 4).map(t => `<div class="trait"><span>${esc(t.label)}</span><span class="tm"><i style="width:${Math.round(Math.max(.04, Math.min(1, t.value || 0)) * 100)}%"></i></span><span>${Math.round(Math.min(1, t.value || 0) * 100)}${CS ? ' %' : '%'}</span></div>`).join('')}</div>` : ''}
+      ${p.runnerUp ? `<div class="script center a mt2" style="--d:2.6s;font-size:6.4cqw">${tr('Runner-up', 'Těsně za tím')}: ${esc(p.runnerUp)}</div>` : ''}
     </div>` });
 }
 
 // 22. Summary share card
 add({ id: 'summary', theme: 'cream', dur: 0, energy: 1, html: () => `
   <div class="content">
-    <div class="eb a center" style="--d:.1s;font-size:6cqw">(your ${YEAR} Claude Wrapped)</div>
-    <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="Your Claude Wrapped summary card">
+    <div class="eb a center" style="--d:.1s;font-size:6cqw">(${tr(`your ${YEAR} Claude Wrapped`, `tvůj Claude Wrapped ${YEAR}`)})</div>
+    <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="Claude Wrapped">
     <div class="swatches" id="swatches"></div>
-    <div class="actions"><button id="saveBtn">Save image</button><button class="ghost" id="shareBtn">Share</button><button class="ghost" id="replayBtn">Replay</button></div>
-    ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.6cqw">Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.</div>` : ''}
-    <div class="presented">Presented by <img src="${LOGO_LIGHT}" alt="Weby Studio"></div>
-    <div class="unofficial">webystudio.cz · An unofficial fan project. Not affiliated with Anthropic or Spotify.</div>
+    <div class="actions"><button id="saveBtn">${tr('Save image', 'Uložit obrázek')}</button><button class="ghost" id="shareBtn">${tr('Share', 'Sdílet')}</button><button class="ghost" id="replayBtn">${tr('Replay', 'Znovu')}</button></div>
+    ${D.coverage?.partial ? `<div class="foot" style="text-align:center;margin-top:2.6cqw">${tr(`Your ${CH ? 'Claude Code ' : ''}history starts ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code clears old sessions after 30 days by default. Set "cleanupPeriodDays": 400 in ~/.claude/settings.json for a full Wrapped next year.`, `Historie ${CH ? 'Claude Code ' : ''}začíná ${dateLong(D.coverage.codeFirstDay || D.coverage.firstDay)}. Claude Code ve výchozím stavu maže relace starší než 30 dní. S nastavením "cleanupPeriodDays": 400 v ~/.claude/settings.json uvidíš příští rok celý.`)}</div>` : ''}
+    <div class="presented">${tr('Presented by', 'Připravilo')} <img src="${LOGO_LIGHT}" alt="Weby Studio"></div>
+    <div class="unofficial">${tr('webystudio.cz · An unofficial fan project. Not affiliated with Anthropic or Spotify.', 'webystudio.cz · Neoficiální fanouškovský projekt. Nespolupracuje s Anthropicem ani se Spotify.')}</div>
   </div>`,
   enter(el) { Card.mount(el); } });
 
@@ -776,7 +845,7 @@ const Card = (() => {
   async function draw() {
     const th = THEMES[theme]; const dark = th.name === 'dark';
     const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
-    try { await Promise.all([document.fonts.load('600 100px "Inter"'), document.fonts.load('500 30px "Inter"'), document.fonts.load('700 60px "Caveat"')]); } catch {}
+    const SAMPLE = 'AaĚěŠšČčŘřŽžÝýÁáÍíÉéŮůÚúŤťĎďŇň„“0123456789'; try { await Promise.all([document.fonts.load('600 100px "Inter"', SAMPLE), document.fonts.load('500 30px "Inter"', SAMPLE), document.fonts.load('400 30px "Inter"', SAMPLE), document.fonts.load('700 60px "Caveat"', SAMPLE)]); } catch {}
     imgs.dark ||= await load(LOGO_DARK); imgs.light ||= await load(LOGO_LIGHT);
     const F = (w, s, ls) => { x.letterSpacing = ls ?? (s >= 60 ? `${-s * .04}px` : `${-s * .01}px`); return `${w} ${s}px "Inter", Arial, sans-serif`; };
     const META = s => { x.letterSpacing = `${s * .08}px`; return `500 ${s}px "Inter", Arial, sans-serif`; };
@@ -796,13 +865,13 @@ const Card = (() => {
     // nadpis: mlžný titulek + psaný popisek
     x.textAlign = 'center';
     { const g = x.createLinearGradient(0, 230, 0, 560); g.addColorStop(0, th.fog); g.addColorStop(.72, th.fog); g.addColorStop(1, dark ? 'rgba(255,255,255,0)' : 'rgba(23,23,23,0)'); x.fillStyle = g; x.font = F(600, 168, '-8px'); x.fillText('Claude', 540, 378); x.fillText('Wrapped.', 540, 536); }
-    x.fillStyle = th.ac; x.font = SCRIPT(72); x.fillText(firstName ? `${firstName}'s year with Claude` : 'My year with Claude', 540, 640);
+    x.fillStyle = th.ac; x.font = SCRIPT(72); x.fillText(CS ? (firstName ? `${firstName} a rok s Claudem` : 'Můj rok s Claudem') : (firstName ? `${firstName}'s year with Claude` : 'My year with Claude'), 540, 640);
     x.textAlign = 'left';
     // osobnost = notifikační karta
     const p = D.personality || {};
     card(70, 710, 940, 230);
-    appIcon(112, 760, 128, IC.sparkles);
-    x.fillStyle = th.grey; x.font = META(24); x.fillText('MY CLAUDE PERSONALITY', 280, 790);
+    appIcon(112, 760, 128, IC.spark);
+    x.fillStyle = th.grey; x.font = META(24); x.fillText(tr('MY CLAUDE PERSONALITY', 'MOJE CLAUDE OSOBNOST'), 280, 790);
     x.fillStyle = th.fg; const ps = fitF(p.name || 'The Builder', 690, 70, 40); x.font = F(600, ps); x.fillText(p.name || 'The Builder', 278, 790 + ps + 8);
     x.fillStyle = th.ac; x.font = F(500, 32); x.fillText(ell((p.legend || []).map(l => l.word).join(' · ') || (p.tagline || ''), 690), 280, 905);
     // dva seznamy
@@ -813,19 +882,19 @@ const Card = (() => {
         x.fillStyle = i ? th.fg : th.ac; x.font = F(600, 24); x.textAlign = 'center'; x.fillText(`${i + 1}`, X + 64, y + 39); x.textAlign = 'left';
         x.fillStyle = th.fg; x.font = F(600, 32); x.fillText(ell(it, 310), X + 104, y + 42); }); };
     const genres = (D.useCases || []).filter(u => u.name !== 'Everything else').map(u => u.name);
-    if ((D.models || []).length) listCard(70, 'TOP MODELS', D.models.map(m => m.name)); else listCard(70, 'TOP GENRES', genres);
+    if ((D.models || []).length) listCard(70, tr('TOP MODELS', 'MODELY'), D.models.map(m => m.name)); else listCard(70, tr('TOP GENRES', 'ŽÁNRY'), genres.map(genre));
     const sk = (D.skills || []).length ? D.skills.map(s => '/' + nm(s.name)) : (D.slash || []).length ? D.slash.map(s => '/' + s.name) : (D.tools || []).map(t => t.name);
-    if (sk.length) listCard(555, (D.skills || []).length || (D.slash || []).length ? 'TOP SKILLS' : 'TOP TOOLS', sk);
-    else if (CH) listCard(555, 'IN THE CLAUDE APP', [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')]);
+    if (sk.length) listCard(555, (D.skills || []).length ? tr('TOP SKILLS', 'SKILLY') : (D.slash || []).length ? tr('TOP COMMANDS', 'PŘÍKAZY') : tr('TOP TOOLS', 'NÁSTROJE'), sk);
+    else if (CH) listCard(555, tr('IN THE CLAUDE APP', 'V APLIKACI CLAUDE'), [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')]);
     // statistiky = karty z telefonu
-    const stats = [[IC.clock, timeU === 'hours' ? 'Hours with Claude' : 'Minutes with Claude', fmt(timeN)], [IC.message, 'Prompts sent', fmt(T.prompts)], [IC.calendar, 'Days active', fmt(T.activeDays)],
-      D.value?.topPct != null ? [IC.trophy, 'Claude Code users', `Top ${D.value.topPct}%`] : T.tokens ? [IC.cpu, 'Tokens', short(T.tokens)] : [IC.layers, CH ? 'Chats' : 'Sessions', fmt(T.chats || T.sessions)]];
+    const stats = [[IC.clock, useMin ? tr('Minutes with Claude', 'Minut s Claudem') : tr('Hours with Claude', 'Hodin s Claudem'), fmt(timeN)], [IC.chat, tr('Prompts sent', 'Odeslaných promptů'), fmt(T.prompts)], [IC.calendar, tr('Days active', 'Aktivních dní'), fmt(T.activeDays)],
+      D.value?.topPct != null ? [IC.trophy, tr('Claude Code users', 'Uživatelů Claude Code'), `Top ${dec(D.value.topPct)}${CS ? '\u00a0%' : '%'}`] : T.tokens ? [IC.coins, tr('Tokens', 'Tokeny'), short(T.tokens)] : [IC.layers, CH ? tr('Chats', 'Chaty') : tr('Sessions', 'Relace'), fmt(T.chats || T.sessions)]];
     stats.forEach(([ico, l, v], i) => { const sx = 70 + (i % 2) * 485, sy = 1340 + Math.floor(i / 2) * 205; card(sx, sy, 455, 190, 48);
       appIcon(sx + 36, sy + 34, 56, ico); x.fillStyle = th.fg; x.font = F(600, 28); x.fillText(l, sx + 110, sy + 72);
       const vs = fitF(v, 380, 72, 40); x.font = F(600, vs); x.fillText(v, sx + 36, sy + 160); });
     // top žánr
     const g = (D.useCases || []).find(u => u.name !== 'Everything else');
-    x.textAlign = 'center'; x.font = F(600, 32); const gt = ell(g ? g.name : 'Building', 520); x.fillStyle = th.fg; x.fillText(gt, 540, 1868); x.fillStyle = th.ac; x.font = SCRIPT(46); x.fillText('(top genre)', 540, 1822); x.textAlign = 'left';
+    x.textAlign = 'center'; x.font = F(600, 32); const gt = ell(g ? genre(g.name) : 'Building', 520); x.fillStyle = th.fg; x.fillText(gt, 540, 1868); x.fillStyle = th.ac; x.font = SCRIPT(46); x.fillText(tr('(top genre)', '(hlavní žánr)'), 540, 1822); x.textAlign = 'left';
     // patička
     x.fillStyle = th.grey; x.font = META(20); x.fillText('WEBYSTUDIO.CZ', 70, 1866); x.textAlign = 'right'; x.fillText('/CLAUDE-WRAPPED', 1010, 1866); x.textAlign = 'left';
     return c;
@@ -835,11 +904,11 @@ const Card = (() => {
   return {
     mount(el) {
       const sw = el.querySelector('#swatches');
-      sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.swatch}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name} theme"></button>`).join('');
+      sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.swatch}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name}"></button>`).join('');
       sw.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); theme = +b.dataset.i; sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(el); Music.tap(); });
       el.querySelector('#saveBtn').onclick = e => { e.stopPropagation(); if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `claude-wrapped-${YEAR}.png`; a.click(); };
       el.querySelector('#shareBtn').onclick = async e => { e.stopPropagation(); if (!blob) return; const file = new File([blob], `claude-wrapped-${YEAR}.png`, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: `My ${YEAR} Claude Wrapped`, text: `My ${YEAR} Claude Wrapped. Made with /claude-wrapped by Weby Studio` }); } catch {} }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: tr(`My ${YEAR} Claude Wrapped`, `Můj Claude Wrapped ${YEAR}`), text: tr(`My ${YEAR} Claude Wrapped. Made with /claude-wrapped by Weby Studio`, `Můj Claude Wrapped ${YEAR}. Udělané přes /claude-wrapped od Weby Studia`) }); } catch {} }
         else { el.querySelector('#saveBtn').click(); } };
       el.querySelector('#replayBtn').onclick = e => { e.stopPropagation(); Player.go(1); };
       render(el);
@@ -854,6 +923,17 @@ const Player = (() => {
   host.innerHTML = S.map((s, i) => `<section class="slide ${P[s.theme].dark ? 'dark' : ''}" data-i="${i}" style="background:${P[s.theme].bg};color:${P[s.theme].fg}"><div class="glow"></div>${s.html()}</section>`).join('');
   barsEl.innerHTML = S.map(() => '<div class="bar"><i></i></div>').join('');
   const slides = [...host.children], fills = [...barsEl.querySelectorAll('i')];
+  /* nadpisy max 2 řádky (i česky, i na mobilu): když se nevejdou, zmenší se */
+  function fitHeads() {
+    const W = stage.clientWidth || 1;
+    host.querySelectorAll('.hd, .fog.fit').forEach(h => {
+      const cnt = [...h.querySelectorAll('[data-count]')]; const saved = cnt.map(n => n.textContent); cnt.forEach(n => n.textContent = fmt(+n.dataset.count || 0));
+      if (h.dataset.fs0 == null) h.dataset.fs0 = h.style.fontSize || ''; h.style.fontSize = h.dataset.fs0; let fs = parseFloat(getComputedStyle(h).fontSize); const ratio = (parseFloat(getComputedStyle(h).lineHeight) || fs * 1.05) / fs;
+      for (let k = 0; k < 40 && h.getBoundingClientRect().height > fs * ratio * 2.3; k++) { fs *= .95; h.style.fontSize = (fs / W * 100).toFixed(2) + 'cqw'; }
+      cnt.forEach((n, i) => n.textContent = saved[i]);
+    });
+  }
+  fitHeads(); (document.fonts && document.fonts.ready || Promise.resolve()).then(fitHeads); addEventListener('resize', fitHeads);
 
   function countUp(el) {
     el.querySelectorAll('[data-count]').forEach(n => { const to = +n.dataset.count || 0; const delay = parseFloat(getComputedStyle(n).animationDelay) || parseFloat(getComputedStyle(n.closest('.a,.pop') || n).animationDelay) || 0;
@@ -923,6 +1003,7 @@ const Player = (() => {
 
   show(0);
   document.getElementById('startBtn').onclick = e => { e.stopPropagation(); begin(); };
+  document.querySelectorAll('#langSwitch button').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.l === LANG) return; try { localStorage.setItem('cw-lang', b.dataset.l); } catch {} const u = new URL(location.href); u.searchParams.set('lang', b.dataset.l); u.hash = ''; location.replace(u.href); });
   { const cs = document.getElementById('coverSound'); if (cs) cs.onclick = e => { e.stopPropagation(); begin(); }; }
   raf = requestAnimationFrame(loop);
   return { go: i => { if (!started) begin(); show(i); }, resumeAfter: ms => { waitUntil = performance.now() + ms; }, get idx() { return idx; }, count: S.length };

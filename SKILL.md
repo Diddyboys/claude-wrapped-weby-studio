@@ -1,7 +1,7 @@
 ---
 name: claude-wrapped
 description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, in the Weby Studio look and presented by Weby Studio. Nothing is uploaded.
-argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex]
+argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex] [--lang cs|en] [--gender m|f]
 ---
 
 # Claude Wrapped
@@ -35,6 +35,7 @@ It reads two sources:
    ```
 
    - Big histories take a minute or two (about 2 minutes for 30 GB). Run it in the background if your harness allows, and tell them it's scanning.
+   - `--lang cs` (default) or `--lang en` sets the starting language. The page has a CZ/EN switch on the cover (like webystudio.cz), and `?lang=en` on the URL works too. Czech copy avoids gendered verbs; the few gendered nouns (personality names) are guessed from the first name, override with `--gender m|f` or `?rod=m|f`.
    - `--no-open` skips opening the browser. `--out <dir>` changes where files go (default `~/claude-wrapped/`).
    - `--year 2025` builds an earlier year if their history reaches back that far.
    - If it exits saying there's no history, they've barely used Claude Code on this computer. If they mostly use the Claude app, walk them through the export: on claude.ai or Claude Desktop, Settings > Privacy > Export data. Anthropic emails a download link that expires after 24 hours and isn't available from the phone apps. On Team and Enterprise plans an owner may have to allow it. Then run again with `--chat`.
