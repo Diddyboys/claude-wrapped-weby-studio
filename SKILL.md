@@ -1,6 +1,6 @@
 ---
 name: claude-wrapped
-description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, presented by AIS. Nothing is uploaded.
+description: Use when someone says "claude wrapped", "/claude-wrapped", "my Claude Wrapped", "my year with Claude", "my year in Claude Code", or asks for a Spotify Wrapped style recap of how they used Claude. Reads the local Claude Code history on this computer (sessions, prompts, models, skills, tools, projects, hours), plus a claude.ai chat export if they give one, then builds a Wrapped-style story page with music, a guess-the-number quiz, a Claude personality, and a shareable 1080x1920 summary card, in the Weby Studio look and presented by Weby Studio. Nothing is uploaded.
 argument-hint: [path to claude.ai export zip] [--year 2026] [--name Alex]
 ---
 
@@ -64,8 +64,8 @@ Controls: tap the right side to go forward, the left side to go back, press and 
 - `scripts/scan-worker.mjs`: parses Claude Code transcripts (models, tools, skills, slash commands, MCP, languages, use cases, receipts, active time).
 - `scripts/chat-export.mjs`: reads the claude.ai export (zip, folder, or `conversations.json`) into the same shape.
 - `scripts/common.mjs`: the scoring rules both readers share (genres, receipts, word counts).
-- `assets/template.html`: the story player, music engine, and share card. The data and the AIS logos are inlined into it, so the output is one self-contained HTML file.
-- `assets/ais-logo-on-*.png`: the AIS horizontal lockup for the "Presented by" footer. Never recolor it or add effects.
+- `assets/template.html`: the story player, music engine, and share card, styled like webystudio.cz (Inter, canvas/paper/ink + one orange rgb(204,59,3), pill buttons, 20 px cards, window motif). The data and the Weby Studio logos are inlined into it, so the output is one self-contained HTML file.
+- `assets/ws-mark.svg`, `assets/ws-logo-on-{light,dark,accent}.svg`: the Weby Studio window mark and "Weby Studio." lockup (from webovky-CZ `src/components/Logo.tsx` and the navbar). Don't recolor beyond these variants.
 
 ## Estimates
 
