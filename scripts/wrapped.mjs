@@ -11,6 +11,7 @@ import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { execSync, spawn } from 'node:child_process';
 import { scanChatExport } from './chat-export.mjs';
+import { categorize, inputMs, promptParts } from './common.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '..');
@@ -48,6 +49,18 @@ for (const d of (fs.existsSync(projectsDir) ? fs.readdirSync(projectsDir, { with
   const files = walk(path.join(projectsDir, d.name), []);
   if (files.length) groups.push({ files, size: files.reduce((a, f) => a + f.size, 0) });
 }
+// The Claude desktop app keeps its own records: Cowork tasks have their own transcripts, and the
+// Code tab keeps a small file per session that outlives the 30-day transcript cleanup.
+const APP_DIR = [
+  process.env.CLAUDE_APP_DIR,
+  process.platform === 'darwin' && path.join(os.homedir(), 'Library', 'Application Support', 'Claude'),
+  process.platform === 'win32' && process.env.APPDATA && path.join(process.env.APPDATA, 'Claude'),
+  process.platform === 'linux' && path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'Claude'),
+].find(d => d && fs.existsSync(d)) || null;
+if (APP_DIR) {
+  const cowork = walk(path.join(APP_DIR, 'local-agent-mode-sessions'), []).filter(f => /[\\/]\.claude[\\/]projects[\\/]/.test(f.p));
+  if (cowork.length) groups.push({ files: cowork, size: cowork.reduce((a, f) => a + f.size, 0) });
+}
 const totalFiles = groups.reduce((a, g) => a + g.files.length, 0);
 const totalBytes = groups.reduce((a, g) => a + g.size, 0);
 if (totalFiles) log(`Claude Wrapped ${YEAR}: reading ${totalFiles} session files (${(totalBytes / 1e9).toFixed(2)} GB) from ${projectsDir}`);
@@ -64,11 +77,17 @@ const buckets = Array.from({ length: nWorkers }, () => ({ files: [], size: 0 }))
 groups.sort((a, b) => b.size - a.size);
 for (const g of groups) { const b = buckets.reduce((m, x) => (x.size < m.size ? x : m)); b.files.push(...g.files.map(f => f.p)); b.size += g.size; }
 
+// history.jsonl knows how each prompt was made (typed characters, pictures, pastes): index it by session for the scan.
+const HIST = [];
+try { for (const l of fs.readFileSync(path.join(CLAUDE_DIR, 'history.jsonl'), 'utf8').split('\n')) { if (!l) continue; try { const o = JSON.parse(l); if (o.timestamp && new Date(o.timestamp).getFullYear() === YEAR) HIST.push(o); } catch {} } } catch {}
+const histIdx = {};
+for (const o of HIST) if (o.sessionId) { const pp = promptParts(o.display); (histIdx[o.sessionId] ||= []).push([o.timestamp, pp.typed, pp.images, pp.pastes]); }
+
 const t0 = Date.now();
 let doneFiles = 0, lastPct = 0;
 const wall = new Uint8Array(367 * 1440);
 const parts = await Promise.all(buckets.filter(b => b.files.length).map(b => new Promise((resolve, reject) => {
-  const w = new Worker(path.join(HERE, 'scan-worker.mjs'), { workerData: { files: b.files, year: YEAR } });
+  const w = new Worker(path.join(HERE, 'scan-worker.mjs'), { workerData: { files: b.files, year: YEAR, hist: Object.fromEntries(b.files.map(f => [path.basename(f, '.jsonl'), histIdx[path.basename(f, '.jsonl')]]).filter(([, v]) => v)) } });
   w.on('message', m => {
     if (m.progress) {
       doneFiles++;
@@ -105,35 +124,95 @@ A.prompts ||= 0; A.sessions ||= []; A.days ||= {}; A.models ||= {};
 // ---------- older activity Claude Code keeps outside transcripts ----------
 // history.jsonl (typed prompts) and stats-cache.json (/stats daily totals) often reach further back.
 const pad = n => (n < 10 ? '0' + n : '' + n);
+const knownSessions = new Set(groups.flatMap(g => g.files.map(f => path.basename(f.p, '.jsonl'))));
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const transcriptDays = new Set(Object.keys(A.days).filter(k => A.days[k].prompts || A.days[k].msgs));
 let extraDays = 0, extraPrompts = 0;
-try {
-  const lines = fs.readFileSync(path.join(CLAUDE_DIR, 'history.jsonl'), 'utf8').split('\n');
-  for (const l of lines) {
-    if (!l) continue;
-    let o; try { o = JSON.parse(l); } catch { continue; }
-    const d = new Date(o.timestamp);
-    if (d.getFullYear() !== YEAR) continue;
-    const k = dayKey(d);
-    if (transcriptDays.has(k)) continue;
-    const t = String(o.display || '').trim();
-    if (!t) continue;
-    const dd = (A.days[k] ||= { prompts: 0, msgs: 0, minutes: 0, tokens: 0, sessions: 0, history: true });
-    dd.prompts++; A.prompts++; extraPrompts++;
-    A.hours[d.getHours()]++; A.weekdays[d.getDay()]++;
-    if (!A.firstPrompt || d.getTime() < A.firstPrompt.ts) A.firstPrompt = { ts: d.getTime(), text: t.replace(/\s+/g, ' ').slice(0, 160), project: o.project ? path.basename(o.project) : null };
+// Prompts whose session transcript is gone: time from how the prompt was made plus this person's own
+// measured average of Claude's work per prompt.
+const transcriptSessions = new Set(knownSessions);
+const claudePerPromptMs = A.humanTurns >= 50 ? A.claudeTurnMs / A.humanTurns : 3 * 60000;
+const histSessions = {};
+for (const o of HIST) {
+  if (o.sessionId && transcriptSessions.has(o.sessionId)) continue;
+  const t = String(o.display || '').trim();
+  if (!t || t.startsWith('/') && !t.includes(' ')) continue; // bare commands like /login
+  const d = new Date(o.timestamp), k = dayKey(d);
+  if (!o.sessionId && transcriptDays.has(k)) continue;
+  if (o.sessionId) knownSessions.add(o.sessionId);
+  const dd = (A.days[k] ||= { prompts: 0, msgs: 0, minutes: 0, tokens: 0, sessions: 0, history: true });
+  dd.prompts++; A.prompts++; extraPrompts++;
+  A.hours[d.getHours()]++; A.weekdays[d.getDay()]++;
+  if (!A.firstPrompt || d.getTime() < A.firstPrompt.ts) A.firstPrompt = { ts: d.getTime(), text: t.replace(/\s+/g, ' ').slice(0, 160), project: o.project ? path.basename(o.project) : null };
+  const hsn = (histSessions[o.sessionId || k] ||= { cwd: o.project || null, items: [] });
+  hsn.items.push([o.timestamp, inputMs(promptParts(o.display))]);
+  if (hsn.items.length <= 3) hsn.text = (hsn.text || '') + ' ' + t.slice(0, 1500);
+}
+log(`  history-only prompts: ${extraPrompts}, Claude ${(claudePerPromptMs / 60000).toFixed(1)} min per prompt (measured over ${A.humanTurns} prompts), input ${(A.inputMs / Math.max(1, A.humanTurns) / 60000).toFixed(1)} min`);
+const Y0m = Math.floor(new Date(YEAR, 0, 1).getTime() / 60000);
+for (const h of Object.values(histSessions)) {
+  h.items.sort((a, b) => a[0] - b[0]);
+  const ranges = []; let mins = 0;
+  for (let i = 0; i < h.items.length; i++) {
+    const [ts, inMs] = h.items[i], next = h.items[i + 1]?.[0] ?? Infinity;
+    // Typing before the prompt, then Claude's usual work, cut short if the next prompt came sooner.
+    const a = Math.floor((ts - inMs) / 60000), mid = Math.floor(ts / 60000), z = Math.floor(Math.min(ts + claudePerPromptMs, next) / 60000);
+    A.extraClaudeMs += Math.max(0, Math.min(claudePerPromptMs, next - ts));
+    for (let m = a; m <= z; m++) { const i = m - Y0m; if (i >= 0 && i < wall.length) wall[i] |= m < mid ? 1 : 2; }
+    const r = ranges.at(-1); if (r && a <= r[1] + 1) r[1] = Math.max(r[1], z); else ranges.push([a, z]);
   }
-} catch {}
+  for (const [a, z] of ranges) { mins += z - a + 1; const dd = A.days[dayKey(new Date(a * 60000))]; if (dd) dd.minutes += z - a + 1; }
+  const st = h.items[0][0], sd = new Date(st);
+  for (const k of new Set(h.items.map(x => dayKey(new Date(x[0]))))) A.days[k].sessions++;
+  A.sessions.push({ project: h.cwd ? path.basename(h.cwd) : 'unknown', cwd: h.cwd, start: st, end: h.items.at(-1)[0], activeMin: mins, prompts: h.items.length, msgs: 0, tokens: 0,
+    entry: 'history', cat: categorize(h.text || ''), weekday: sd.getDay(), ranges, dirs: {} });
+}
 try {
   const sc = JSON.parse(fs.readFileSync(path.join(CLAUDE_DIR, 'stats-cache.json'), 'utf8'));
   for (const a of sc.dailyActivity || []) {
-    if (!a.date?.startsWith(String(YEAR)) || transcriptDays.has(a.date)) continue;
+    if (!a.date?.startsWith(String(YEAR)) || transcriptDays.has(a.date) || A.days[a.date]?.prompts) continue;
     const dd = (A.days[a.date] ||= { prompts: 0, msgs: 0, minutes: 0, tokens: 0, sessions: 0, history: true });
     if (!dd.sessions && a.sessionCount) { dd.sessions = a.sessionCount; A.extraSessions = (A.extraSessions || 0) + a.sessionCount; }
     if (!dd.msgs && a.messageCount) dd.msgs = Math.round(a.messageCount / 2);
   }
 } catch {}
+// Desktop app Code-tab sessions whose transcript is gone: dates, turns, model and folder survive.
+let appSessions = 0;
+const inputShare = A.humanTurnMs > 0 ? Math.max(0, Math.min(1, 1 - A.claudeTurnMs / A.humanTurnMs)) : 0.2;
+const perTurnMin = A.humanTurns >= 50 ? Math.max(1, Math.min(10, A.humanTurnMs / A.humanTurns / 60000)) : 3; // measured: input + Claude's work
+if (APP_DIR) {
+  const metas = [];
+  const walkMeta = (dir, depth) => { let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of ents) { const p = path.join(dir, e.name); if (e.isDirectory() && depth < 3) walkMeta(p, depth + 1); else if (e.isFile() && e.name.endsWith('.json')) metas.push(p); } };
+  walkMeta(path.join(APP_DIR, 'claude-code-sessions'), 0);
+  for (const f of metas) {
+    let m; try { m = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
+    const id = m.cliSessionId || String(m.sessionId || '').replace(/^local_/, '');
+    if (!id || knownSessions.has(id)) continue;
+    knownSessions.add(id);
+    const start = Number(m.createdAt), end = Math.max(start, Number(m.lastActivityAt) || start);
+    if (!start || new Date(start).getFullYear() !== YEAR) continue;
+    const turns = Math.max(1, Number(m.completedTurns) || 1);
+    // This person's own average time per prompt, measured on the transcripts, never longer than the session lasted.
+    const activeMin = Math.round(Math.min((end - start) / 60000 + 1, turns * perTurnMin));
+    const sd = new Date(start), k = dayKey(sd);
+    const dd = (A.days[k] ||= { prompts: 0, msgs: 0, minutes: 0, tokens: 0, sessions: 0, history: true });
+    dd.prompts += turns; dd.msgs += turns; dd.sessions++; dd.minutes += activeMin;
+    const ek = dayKey(new Date(end));
+    if (ek !== k && new Date(end).getFullYear() === YEAR) { const de = (A.days[ek] ||= { prompts: 0, msgs: 0, minutes: 0, tokens: 0, sessions: 0, history: true }); de.msgs ||= 1; }
+    A.prompts += turns; A.assistantTurns = (A.assistantTurns || 0) + turns;
+    A.hours[sd.getHours()] += turns; A.weekdays[sd.getDay()] += turns;
+    if (m.model) (A.models[m.model] ||= { msgs: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }).msgs += turns;
+    const i0 = Math.max(0, Math.floor((start - new Date(YEAR, 0, 1).getTime()) / 60000));
+    const youMin = Math.round(activeMin * inputShare);
+    A.extraClaudeMs += (activeMin - youMin) * 60000;
+    for (let i = i0; i < Math.min(wall.length, i0 + activeMin); i++) wall[i] |= i - i0 < youMin ? 1 : 2;
+    A.sessions.push({ project: m.cwd ? path.basename(m.cwd) : 'Claude app', cwd: m.cwd || null, start, end, activeMin, prompts: turns, msgs: turns, tokens: 0,
+      entry: 'claude-desktop', cat: categorize(String(m.title || '')), weekday: sd.getDay() });
+    appSessions++;
+  }
+  if (appSessions) log(`  desktop app: ${appSessions} more Code sessions from the app's own records (${perTurnMin.toFixed(1)} min per prompt, measured)`);
+}
 for (const k of Object.keys(A.days)) if (!transcriptDays.has(k)) extraDays++;
 // Claude Code coverage, before chats fill in the rest of the year.
 const codeDayKeys = Object.keys(A.days).filter(k => A.days[k].prompts || A.days[k].msgs).sort();
@@ -214,26 +293,105 @@ for (const k of activeDayKeys) {
 const activeMinutes = A.sessions.reduce((a, s) => a + s.activeMin, 0); // Claude-time, parallel sessions add up
 let wallMinutes = 0; const wallByDay = {};
 const Y0 = new Date(YEAR, 0, 1).getTime();
+// Your part: minutes when only you were at it (reading, writing). Claude's part: the rest, so the two add up to the total.
+let youMinutes = 0;
+for (let i = 0; i < wall.length; i++) if (wall[i] === 1) youMinutes++;
 for (let i = 0; i < wall.length; i++) if (wall[i]) { wallMinutes++; const k = dayKey(new Date(Y0 + i * 60000)); wallByDay[k] = (wallByDay[k] || 0) + 1; }
 const tokenDays = activeDayKeys.filter(k => A.days[k].tokens > 0).length || 1;
 const biggest = activeDayKeys.reduce((b, k) => (!b || A.days[k].prompts > A.days[b].prompts ? k : b), null);
 const sessionsMain = A.sessions.filter(s => s.prompts > 0);
-const longestSession = sessionsMain.reduce((b, s) => (!b || s.activeMin > b.activeMin ? s : b), null);
+// Longest sitting: one stretch at the computer, split wherever the session went quiet for over 30 minutes
+// (a session left open for days is several sittings, not one).
+let longestSession = null;
+for (const s of sessionsMain) {
+  if (!s.ranges || !s.ranges.length) continue; // app-only records have no timeline to find a sitting in
+  const rs = s.ranges;
+  let cur = null;
+  const close = () => { if (cur && (!longestSession || cur.activeMin > longestSession.activeMin)) longestSession = cur; };
+  for (const [a, z] of rs) {
+    if (!cur || a - cur.endMin > 30) { close(); cur = { session: s, start: a * 60000, endMin: z, activeMin: 0, prompts: 0 }; }
+    cur.activeMin += z - a + 1; cur.endMin = z;
+  }
+  close();
+}
 const sortedLens = sessionsMain.map(s => s.activeMin).sort((a, b) => a - b);
 const medianSession = sortedLens.length ? sortedLens[Math.floor(sortedLens.length / 2)] : 0;
 
 // ---------- projects, use cases, tools ----------
+// A project is the folder the work happened in. Sessions started in a parent folder (home, iCloud Drive,
+// a folder that only holds other projects) are credited to the subfolder whose files they touched most.
+const SEP = '\u0000';
+const kids = {}, direct = {};
+for (const s of sessionsMain) for (const [k, n] of Object.entries(s.dirs || {})) {
+  const parts = k.split(SEP);
+  for (let i = 1; i <= parts.length; i++) {
+    const parent = parts.slice(0, i).join(SEP);
+    if (i < parts.length) (kids[parent] ||= new Set()).add(parts[i]);
+    else direct[parent] = (direct[parent] || 0) + n;
+  }
+}
+const homeDir = os.homedir(), iCloudDir = path.join(homeDir, 'Library', 'Mobile Documents', 'com~apple~CloudDocs');
+const GENERIC = /^(desktop|documents|downloads|projects|projekty|developer|dev|code|repos|sites|work|src|github|outputs)$/i;
+// Per folder: how many of its subfolders each session touched. A folder that only holds projects is one
+// where each session works in a single subfolder; a project's own subfolders get touched together.
+const spread = {};
+for (const s of sessionsMain) { const seen = {};
+  for (const k of Object.keys(s.dirs || {})) { const parts = k.split(SEP); for (let i = 1; i < parts.length; i++) (seen[parts.slice(0, i).join(SEP)] ||= new Set()).add(parts[i]); }
+  for (const [k, set] of Object.entries(seen)) { const x = (spread[k] ||= { sessions: 0, kids: 0 }); x.sessions++; x.kids += set.size; } }
+const fixedContainer = full => full === homeDir || full === iCloudDir || GENERIC.test(path.basename(full));
+const learnedContainer = key => { const ch = kids[key]?.size || 0, sp = spread[key];
+  const tot = Object.entries(direct).filter(([k]) => k === key || k.startsWith(key + SEP)).reduce((a, [, n]) => a + n, 0);
+  return ch >= 6 && (direct[key] || 0) <= tot * 0.05 && sp && sp.sessions >= 4 && sp.kids / sp.sessions <= 1.5; };
+// Only one learned level, right under home or iCloud Drive (a workspace like "~/clients"); below that a folder is a project.
+const isContainer = key => { const parts = key.split(SEP); const full = path.join(...parts);
+  if (fixedContainer(full)) return true;
+  return parts.length === 2 && fixedContainer(parts[0]) && learnedContainer(key); };
+const MISC = '__misc__'; // work in a folder that only holds other projects, touching none of them
+const keyOf = full => { full = path.resolve(full); const base = (full + path.sep).startsWith(iCloudDir + path.sep) ? iCloudDir : (full + path.sep).startsWith(homeDir + path.sep) ? homeDir : null;
+  return base ? [base, ...path.relative(base, full).split(path.sep).filter(Boolean)].join(SEP) : full; };
+// Work started in a folder that only holds other projects, and that touched no project folder.
+const fallback = s => !s.cwd || s.project === 'Claude app' || isContainer(keyOf(s.cwd)) ? MISC : (s.project || MISC);
+function resolveProject(s) {
+  const dirs = Object.entries(s.dirs || {});
+  if (!dirs.length) return fallback(s);
+  // Walk down from the most-touched base while the current folder only holds other projects.
+  const total = dirs.reduce((a, [, n]) => a + n, 0);
+  let key = null;
+  for (let depth = 1; depth <= 4; depth++) {
+    const tally = {};
+    for (const [k, n] of dirs) { const parts = k.split(SEP); if (parts.length < depth) continue; const kk = parts.slice(0, depth).join(SEP); tally[kk] = (tally[kk] || 0) + n; }
+    const best = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+    if (!best || best[1] < total * 0.4) break;
+    key = best[0];
+    if (!isContainer(key)) break;
+  }
+  if (!key || isContainer(key)) return fallback(s);
+  return path.basename(path.join(...key.split(SEP))).trim() || s.project || 'unknown';
+}
+const COWORK = /[\\/]local-agent-mode-sessions[\\/]/;
 const projMap = {};
 for (const s of sessionsMain) {
-  const name = s.project || 'unknown';
-  const p = (projMap[name] ||= { name, minutes: 0, sessions: 0, prompts: 0 });
-  p.minutes += s.activeMin; p.sessions++; p.prompts += s.prompts;
+  let name = resolveProject(s);
+  if (s.cwd && COWORK.test(s.cwd) && (name === 'outputs' || name === s.project)) name = 'Cowork';
+  s.project = name;
+  const p = (projMap[name] ||= { name, minutes: 0, claudeMinutes: 0, sessions: 0, prompts: 0, ranges: [] });
+  p.claudeMinutes += s.activeMin; p.sessions++; p.prompts += s.prompts;
+  if (s.ranges) p.ranges.push(...s.ranges); else p.ranges.push([Math.floor(s.start / 60000), Math.floor(s.start / 60000) + s.activeMin]);
 }
-const projects = Object.values(projMap).sort((a, b) => b.minutes - a.minutes || b.prompts - a.prompts);
+// Real time per project: overlapping sessions in the same project count once.
+for (const p of Object.values(projMap)) {
+  p.ranges.sort((a, b) => a[0] - b[0]); let m = 0, cur = null;
+  for (const r of p.ranges) { if (cur && r[0] <= cur[1] + 1) cur[1] = Math.max(cur[1], r[1]); else { if (cur) m += cur[1] - cur[0] + 1; cur = [...r]; } }
+  if (cur) m += cur[1] - cur[0] + 1;
+  p.minutes = m; delete p.ranges;
+}
+const projects = Object.values(projMap).filter(p => p.name !== 'unknown')
+  .sort((a, b) => (a.name === MISC) - (b.name === MISC) || b.minutes - a.minutes || b.prompts - a.prompts);
 const caseMap = {};
 for (const s of sessionsMain) { const c = (caseMap[s.cat] ||= { name: s.cat, sessions: 0, prompts: 0 }); c.sessions++; c.prompts += s.prompts; }
-const caseTotal = sessionsMain.reduce((a, s) => a + s.prompts, 0) || 1;
-const useCases = Object.values(caseMap).sort((a, b) => b.prompts - a.prompts).map(c => ({ ...c, share: c.prompts / caseTotal }));
+// Shares are of the work that could be put in a genre, so they add up to 100%.
+const caseTotal = Object.values(caseMap).filter(c => c.name !== 'Everything else').reduce((a, c) => a + c.prompts, 0) || 1;
+const useCases = Object.values(caseMap).filter(c => c.name !== 'Everything else').sort((a, b) => b.prompts - a.prompts).map(c => ({ ...c, share: c.prompts / caseTotal }));
 const top = (o, n = 10) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
 const toolTotal = Object.values(A.tools || {}).reduce((a, b) => a + b, 0);
 const langTotal = Object.values(A.langs || {}).reduce((a, b) => a + b, 0) || 1;
@@ -316,7 +474,11 @@ const codeLegend = {
 // ---------- name ----------
 let name = arg('name', null);
 if (!name || name === true) {
-  try { name = execSync('git config --global user.name', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim().split(/\s+/)[0]; } catch {}
+  // A real first name: the computer account's full name first, then git, skipping handles like "user-team" or "dev42".
+  const firstOk = s => { const w = String(s || '').trim().split(/\s+/)[0]; return /^[\p{L}][\p{L}'.]{1,20}$/u.test(w) ? w : null; };
+  const sh = c => { try { return execSync(c, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
+  name = firstOk(process.platform === 'darwin' ? sh('id -F') : process.platform === 'win32' ? '' : (sh('getent passwd "$(id -un)"').split(':')[4] || '').split(','
+)[0]) || firstOk(sh('git config --global user.name'));
   if (!name) { try { name = os.userInfo().username; } catch { name = 'You'; } }
   name = cap(String(name));
 }
@@ -330,14 +492,26 @@ const clockLabel = peakHour >= 21 || peakHour < 4 ? 'Night Owl' : peakHour < 10 
 const firstDay = activeDayKeys[0] || null;
 const yearStart = `${YEAR}-01-01`;
 const codeFirstDay = codeDayKeys[0] || null;
+// When this person started with Claude on this computer: the earliest trace any local record keeps
+// (typed prompts, desktop app sessions, transcripts, or the day the Claude folders were created).
+let deviceStart = Infinity;
+const seeTs = t => { t = Number(t); if (t > 1e12 && t < Date.now() + 864e5 && t < deviceStart) deviceStart = t; };
+try { for (const l of fs.readFileSync(path.join(CLAUDE_DIR, 'history.jsonl'), 'utf8').split('\n')) { const m = l.match(/"timestamp":(\d{13})/); if (m) { seeTs(m[1]); break; } } } catch {}
+for (const d of [CLAUDE_DIR, APP_DIR, projectsDir]) { try { if (d) seeTs(fs.statSync(d).birthtimeMs); } catch {} }
+if (APP_DIR) { try { for (const org of fs.readdirSync(path.join(APP_DIR, 'claude-code-sessions'))) for (const ws of fs.readdirSync(path.join(APP_DIR, 'claude-code-sessions', org))) for (const f of fs.readdirSync(path.join(APP_DIR, 'claude-code-sessions', org, ws))) { try { seeTs(JSON.parse(fs.readFileSync(path.join(APP_DIR, 'claude-code-sessions', org, ws, f), 'utf8')).createdAt); } catch {} } } catch {} }
+for (const g of groups) for (const f of g.files) { try { seeTs(fs.statSync(f.p).birthtimeMs); } catch {} }
+if (A.firstPrompt) seeTs(A.firstPrompt.ts);
+const deviceSince = Number.isFinite(deviceStart) ? dayKey(new Date(deviceStart)) : null;
 const coverageGap = codeFirstDay ? Math.round((new Date(codeFirstDay) - new Date(yearStart)) / 864e5) : 0;
 
 const data = {
   version: 1, year: YEAR, name, generatedAt: new Date().toISOString(),
-  coverage: { firstDay, lastDay: activeDayKeys.at(-1) || null, codeFirstDay, partial: coverageGap > 20, fromHistoryDays: extraDays, files: totalFiles, chat: !!chat },
+  coverage: { deviceSince, firstDay, lastDay: activeDayKeys.at(-1) || null, codeFirstDay, partial: coverageGap > 20, fromHistoryDays: extraDays, files: totalFiles, chat: !!chat },
   totals: {
     sessions: sessionsMain.length + (A.extraSessions || 0), prompts: A.prompts || 0, replies: A.assistantTurns || 0,
-    activeHours: Math.round(wallMinutes / 60), minutes: Math.round(wallMinutes), claudeHours: Math.round(activeMinutes / 60), activeDays: activeDayKeys.length, longestStreak: longest, streakEnd: longestEnd,
+    activeHours: Math.round(wallMinutes / 60),
+    // Claude's own working time: every session and subagent counted, so side-by-side work adds up.
+    claudeWorkHours: Math.round((A.claudeTurnMs + A.extraClaudeMs + A.subagentMs) / 3600000), subagentHours: Math.round(A.subagentMs / 3600000), minutes: Math.round(wallMinutes), claudeHours: Math.round(activeMinutes / 60), activeDays: activeDayKeys.length, longestStreak: longest, streakEnd: longestEnd,
     tokens: tokIn + tokOut + tokCR + tokCW, input: tokIn, output: tokOut, cacheRead: tokCR, cacheWrite: tokCW,
     claudeWords: A.claudeWords || 0, promptWords: A.promptWords || 0, linesWritten: A.linesWritten || 0,
     filesTouched: A.filesTouched || 0, subagents: A.subagentsSpawned || 0, commits: A.gitCommits || 0, pushes: A.gitPushes || 0,
@@ -349,13 +523,13 @@ const data = {
   value: { usd: Math.round(usd), perActiveDay: Math.round(perDay * 100) / 100, topPct, benchmark: 'Anthropic: about $13 per developer per active day, under $30 for 90% of users' },
   models: models.slice(0, 6),
   projects: projects.slice(0, 5).map(p => ({ name: p.name, hours: Math.round(p.minutes / 6) / 10, sessions: p.sessions, prompts: p.prompts })),
-  skills: top(A.skills, 5), slash: top(A.slash, 5), tools: top(A.tools, 8),
+  skills: top(A.skills, 5), slash: top(A.slash, 5), skillsTotal: Object.values(A.skills || {}).reduce((a, b) => a + b, 0), tools: top(A.tools, 8),
   mcp: top(Object.fromEntries(Object.entries(A.mcp || {}).filter(([k]) => !/^[0-9a-f]{8}-[0-9a-f]{4}/i.test(k))), 5), agentTypes: top(A.agentTypes, 5),
   langs, useCases: useCases.slice(0, 8),
   clock: { hours: A.hours, peakHour, peakLabel: fmtHour(peakHour), label: clockLabel }, weekdays: A.weekdays,
   heat,
   biggestDay: biggest ? { date: biggest, prompts: A.days[biggest].prompts, hours: Math.round((wallByDay[biggest] || 0) / 6) / 10, claudeHours: Math.round(A.days[biggest].minutes / 6) / 10, sessions: A.days[biggest].sessions } : null,
-  longestSession: longestSession ? { project: longestSession.project, minutes: longestSession.activeMin, date: dayKey(new Date(longestSession.start)), prompts: longestSession.prompts } : null,
+  longestSession: longestSession ? { project: longestSession.session.project, minutes: longestSession.activeMin, date: dayKey(new Date(longestSession.start)), prompts: longestSession.prompts } : null,
   receipts: {
     absolutelyRight: A.absolutelyRight || 0, greatQuestion: A.greatQuestion || 0, please: A.please || 0, thanks: A.thanks || 0,
     sorry: A.sorry || 0, swears: A.swears || 0, pushback: A.pushback || 0, interrupts: A.interrupts || 0, allCaps: A.allCaps || 0,
@@ -364,6 +538,8 @@ const data = {
   firstPrompt: A.firstPrompt ? { date: dayKey(new Date(A.firstPrompt.ts)), text: A.firstPrompt.text, project: A.firstPrompt.project } : null,
   entrypoints: A.entrypoints || {},
   lang: (v => (v === 'en' ? 'en' : 'cs'))(arg('lang', 'cs')),
+  rate: (v => (Number(v) > 0 ? Number(v) : null))(arg('rate', null)), // hourly rate for the "what it was worth" slide
+
   gender: (v => (v === 'f' || v === 'm' ? v : null))(arg('gender', null)),
   personality: { key: persona.key, name: persona.name, tagline: persona.tagline, desc: persona.desc, colors: persona.colors, runnerUp: runnerUp.name,
     code, legend: code.split('').map(c => ({ letter: c, word: codeLegend[c][0], line: codeLegend[c][1] })),

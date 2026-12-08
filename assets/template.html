@@ -114,7 +114,8 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .card{position:relative;border-radius:var(--r);border:1px solid rgba(255,255,255,.8);background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6cqw 10cqw -8cqw rgba(11,11,12,.32)}
 .dark .card{background:var(--glass-d);border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:#fff}
 .stack{position:relative;animation:ds-float 6.5s ease-in-out infinite}
-.stack::before{content:"";position:absolute;left:3.4cqw;right:3.4cqw;bottom:-2cqw;top:4cqw;border-radius:var(--r);border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.42)}
+.stack::before{content:"";position:absolute;left:3.4cqw;right:3.4cqw;bottom:-2cqw;top:4cqw;border-radius:var(--r);border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.42);clip-path:inset(calc(100% - 2cqw) 0 0 0)}
+/* skleněná karta je průhledná: zadní vrstva smí vykukovat jen pod ní, ne prosvítat skrz */
 .dark .stack::before{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
 .notif{display:flex;align-items:center;gap:3.4cqw;padding:3.8cqw 3.8cqw 3.8cqw 4cqw;text-align:left}
 .notif .tx{min-width:0;flex:1}
@@ -154,15 +155,15 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .li .t b{display:block;font-weight:400;font-size:4.2cqw;line-height:1.15;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .li .t small{display:block;margin-top:.6cqw;font:400 2.3cqw/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .dark .li .t small{color:rgba(255,255,255,.6)}
-.li .r{font:400 3.3cqw/1 var(--mono);letter-spacing:0;color:var(--ink2)}
+.li .r{font:400 3.3cqw/1 var(--mono);letter-spacing:0;color:var(--ink2);white-space:nowrap}
 .dark .li .r{color:rgba(255,255,255,.7)}
 .li .num{flex:none;width:9.2cqw;height:9.2cqw;border-radius:50%;display:grid;place-items:center;font:400 3cqw/1 var(--mono);border:1px solid rgba(11,11,12,.16);color:var(--ink2)}
 .dark .li .num{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.75)}
 .li .num.o{border:0;background:var(--g-web);color:#fff}
 /* pruhy */
-.barrow{display:grid;grid-template-columns:27cqw 1fr 12cqw;align-items:center;gap:3cqw;padding:1.9cqw 0}
+.barrow{display:grid;grid-template-columns:27cqw 1fr minmax(12cqw,auto);align-items:center;gap:3cqw;padding:1.9cqw 0}
 .barrow .lab{font-weight:400;font-size:3.7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
-.barrow .val{font:400 3cqw/1 var(--mono);text-align:right;color:var(--ink2)}
+.barrow .val{font:400 3cqw/1 var(--mono);text-align:right;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .dark .barrow .val{color:rgba(255,255,255,.7)}
 .barrow .track{height:1.6cqw;border-radius:99cqw;position:relative;background:rgba(11,11,12,.08)!important}
 .dark .barrow .track{background:rgba(255,255,255,.14)!important}
@@ -183,10 +184,23 @@ body{display:grid;place-items:center;transition:background .8s ease}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.4cqw}.cal i{aspect-ratio:1;border-radius:.6cqw;opacity:0}.active .cal i{animation:pop .5s var(--ease) both;animation-delay:var(--d)}
 /* kvíz = řádky ceníku z webu, vybraný = přechod */
 .opts{display:flex;flex-direction:column;gap:2.4cqw}
+/* kalkulačka výdělku: násobek a hodinovka */
+.chips{display:flex;gap:2cqw;flex-wrap:wrap}
+.chip{all:unset;cursor:pointer;padding:2.2cqw 4.4cqw;border-radius:99cqw;border:1px solid rgba(11,11,12,.16);background:rgba(255,255,255,.5);font-size:4cqw;letter-spacing:-.03em;transition:background .3s,color .3s;position:relative;z-index:35}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rate{position:relative;z-index:35}.rate .meta{margin-bottom:1.6cqw}
+.step{display:flex;align-items:center;gap:1.6cqw}
+.step button{all:unset;cursor:pointer;display:grid;place-items:center;width:9.4cqw;height:9.4cqw;border-radius:50%;border:1px solid rgba(11,11,12,.16);background:rgba(255,255,255,.5);font-size:4.6cqw;line-height:1;transition:background .25s,color .25s}
+.step button:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.step .fld{display:flex;align-items:baseline;gap:1cqw;height:9.4cqw;padding:0 3.6cqw;border-radius:99cqw;background:#fff;border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 2cqw 5cqw -3cqw rgba(11,11,12,.25);align-items:center}
+.step .fld:focus-within{box-shadow:0 0 0 2px rgba(255,112,33,.45)}
+.step input{all:unset;width:14cqw;font-weight:300;font-size:5.2cqw;letter-spacing:-.04em;text-align:right;font-variant-numeric:tabular-nums}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.step .cu{font:400 2.5cqw/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .opt{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;height:14cqw;padding:0 4.4cqw 0 5.4cqw;border-radius:var(--r);font-weight:300;font-size:5.6cqw;letter-spacing:-.05em;border:1px solid rgba(255,255,255,.85);background:var(--glass);box-shadow:inset 0 1px 0 #fff;transition:transform .4s var(--ease),background .45s var(--ease),color .35s,box-shadow .4s;position:relative;z-index:35}
 .opt:hover{transform:translateY(-.6cqw);box-shadow:inset 0 1px 0 #fff,0 5cqw 8cqw -6cqw rgba(11,11,12,.4)}
 .opt .mark{display:grid;place-items:center;width:8cqw;height:8cqw;border-radius:50%;font-size:3.6cqw;border:1px solid rgba(11,11,12,.16)}
-.opt.right{background:var(--g-web);color:#fff;border-color:transparent;box-shadow:0 4cqw 8cqw -4cqw rgba(255,61,110,.7)}
+.opt.right{background:var(--g-web) border-box;color:#fff;border-color:transparent;box-shadow:0 4cqw 8cqw -4cqw rgba(255,61,110,.7)}
 .opt.right .mark{background:#fff;color:var(--ink);border:0}
 .opt.wrong{opacity:.4}
 /* tlačítka webu */
@@ -299,10 +313,10 @@ const LOC = CS ? 'cs-CZ' : 'en-US';
 const fmt = n => Math.round(n || 0).toLocaleString(LOC);
 const dec = (x, d = 1) => CS ? x.toFixed(d).replace(/\.0$/, '').replace('.', ',') : x.toFixed(d).replace(/\.0$/, '');
 const short = n => { n = n || 0; const a = Math.abs(n);
-  if (a >= 1e12) return dec(n/1e12) + tr('T', ' bil.');
-  if (a >= 1e9) return dec(n/1e9) + tr('B', ' mld.');
-  if (a >= 1e6) return dec(n/1e6) + tr('M', ' mil.');
-  if (a >= 1e4) return (n/1e3).toFixed(0) + tr('K', ' tis.');
+  if (a >= 1e12) return dec(n/1e12) + tr('T', '\u00a0bil.');
+  if (a >= 1e9) return dec(n/1e9) + tr('B', '\u00a0mld.');
+  if (a >= 1e6) return dec(n/1e6) + tr('M', '\u00a0mil.');
+  if (a >= 1e5) return (n/1e3).toFixed(0) + tr('K', '\u00a0tis.');
   return fmt(n); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* tečkové číslice 5×7 jako na digitalschool.cz (assets/dotdigits.js) */
@@ -339,7 +353,7 @@ const YEAR = D.year;
 
 /* ============================== data translations (cs) ============================== */
 const GENRE_CS = { 'Building apps & sites': 'Weby a aplikace', 'Fixing bugs': 'Opravy chyb', 'Automation & agents': 'Automatizace a agenti', 'Writing & content': 'Psaní a obsah', 'Data & analysis': 'Data a analýzy', 'Research & learning': 'Rešerše a učení', 'Design & media': 'Design a média', 'DevOps & setup': 'DevOps a nastavení', 'Refactoring & cleanup': 'Refaktoring a úklid', 'Testing & review': 'Testy a revize', 'Everything else': 'Ostatní' };
-const genre = n => CS ? (GENRE_CS[n] || n) : n;
+const genre = n => n === '__other__' ? tr('Other', 'Ostatní') : CS ? (GENRE_CS[n] || n) : n;
 const CLOCK_CS = { 'Night Owl': 'noční sova', 'Early Bird': 'ranní ptáče', 'Morning Builder': 'dopolední směna', 'Afternoon Grinder': 'odpolední tah', 'Evening Shipper': 'večerní finiš' };
 const PERSONA_CS = {
   architect: [['Architekt','Architektka'], 'Přicházíš stavět. A stavíš hodně.', 'Většina času s Claudem padne na tvorbu: nové soubory, velké úpravy, celé systémy. Ty kreslíš plány, Claude pokládá cihly.'],
@@ -547,10 +561,12 @@ if (D.firstPrompt) {
   add({ id: 'first', theme: 'violet', dur: 8000, energy: 1, html: () => `
     <div class="content">
       ${head({ eb: tr('where it started', 'kde to začalo'), h: tr(`${dateLong(fp.date)}. Your <span class="o">first prompt</span>.`, `${dateLong(fp.date)}. Tvůj <span class="o">první prompt</span>.`), sm: true,
-        lead: D.coverage && D.coverage.partial ? tr('As far back as your history on this computer goes.', 'Tak daleko sahá historie na tomhle počítači.') : tr(`The very first thing you asked Claude in ${YEAR}.`, `Úplně první zadání pro Clauda v roce ${YEAR}.`) })}
-      <div class="win a mt3" style="--d:.6s"><div class="top"><span class="dots"><i></i><i></i><i></i></span><span class="url">${ic('terminal').replace('<svg', '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')}claude code</span><span style="width:12cqw"></span></div><pre><span style="color:var(--primary)">&gt; </span><span id="typed"></span><span class="cur"></span></pre></div>
+        lead: D.coverage && D.coverage.deviceSince ? (() => { const ds = D.coverage.deviceSince, when = (dateLong(ds) + ' ' + ds.slice(0, 4)).replace(/ /g, '\u00a0');
+          return ds < fp.date ? tr(`With Claude on this computer since ${when}. This is the oldest prompt it still keeps.`, `S Claudem na tomhle počítači od ${when}. Tohle je nejstarší prompt, který si pamatuje.`)
+            : tr(`With Claude on this computer since ${when}. This is where it began.`, `S Claudem na tomhle počítači od ${when}. Tady to celé začalo.`); })() : fp.project === 'the Claude app' ? tr(`Your first chat in the Claude app this year.`, `Tvůj první chat v aplikaci Claude letos.`) : D.coverage && D.coverage.partial ? tr('As far back as your history on this computer goes.', 'Tak daleko sahá historie na tomhle počítači.') : tr(`The very first thing you asked Claude in ${YEAR}.`, `Úplně první zadání pro Clauda v roce ${YEAR}.`) })}
+      <div class="win a mt3" style="--d:.6s"><div class="top"><span class="dots"><i></i><i></i><i></i></span><span class="url">${ic('terminal').replace('<svg', '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')}${fp.project === 'the Claude app' ? 'claude.ai' : 'claude code'}</span><span style="width:12cqw"></span></div><pre><span style="color:var(--primary)">&gt; </span><span id="typed"></span><span class="cur"></span></pre></div>
       <div class="spacer"></div>
-      ${fp.project ? notif({ icon: 'folder', meta: tr('Project', 'Projekt'), time: dateLong(fp.date), title: esc(fp.project), text: tr('Everything after started with that line', 'Tímhle řádkem to všechno začalo'), d: 1.2 }) : ''}
+      ${fp.project ? notif({ icon: 'folder', meta: tr('Project', 'Projekt'), time: dateLong(fp.date), title: fp.project === 'the Claude app' ? tr('Claude app', 'Aplikace Claude') : esc(fp.project), text: tr('Everything after started with that line', 'Tímhle řádkem to všechno začalo'), d: 1.2 }) : ''}
     </div>`,
     enter(el) { const s = fp.text.length > 150 ? fp.text.slice(0, 147) + '...' : fp.text; const out = el.querySelector('#typed'); out.textContent = ''; let i = 0; clearInterval(this._t);
       setTimeout(() => { this._t = setInterval(() => { out.textContent = s.slice(0, ++i); if (i >= s.length) clearInterval(this._t); }, Math.max(18, Math.min(70, 1800 / s.length))); }, 900); } });
@@ -560,7 +576,7 @@ if (D.firstPrompt) {
 add({ id: 'days', theme: 'cream', dur: 8500, energy: 2, html: () => {
   const vals = Object.values(D.heat || {}).sort((a, b) => a - b); const q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
   const q1 = q(.25), q2 = q(.5), q3 = q(.8);
-  const col = v => !v ? 'rgba(255,255,255,.2)' : v <= q1 ? 'rgba(255,255,255,.45)' : v <= q2 ? 'rgba(255,255,255,.7)' : v <= q3 ? 'rgba(255,255,255,.92)' : '#0B0B0C';
+  const col = v => !v ? 'rgba(255,255,255,.16)' : v <= q1 ? 'rgba(255,255,255,.6)' : v <= q2 ? 'rgba(255,255,255,.7)' : v <= q3 ? 'rgba(255,255,255,.92)' : '#0B0B0C';
   const months = MON3.map((mn, m) => { const first = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate(); const cells = [];
     const lead = CS ? (first.getDay() + 6) % 7 : first.getDay();
     for (let i = 0; i < lead; i++) cells.push('<i style="visibility:hidden"></i>');
@@ -601,15 +617,75 @@ add({ id: 'days', theme: 'cream', dur: 8500, energy: 2, html: () => {
 // 6. Hours reveal
 add({ id: 'hours', theme: 'cream', dur: 8000, energy: 3, cue: 'impact', html: () => `
   <div class="content center">
-    ${head({ eb: tr('time well spent', 'čas s Claudem'), h: tr('You spent', 'Spolu jste strávili') })}
+    ${head({ eb: tr('time well spent', 'tvůj čas s Claudem'), h: tr('Your work with Claude:', 'Tvoje práce s Claudem:') })}
     <div class="fog dotn a" style="--d:.35s;font-size:${Math.min(48, bigSize(fmt(timeN), 52) * 1.05)}cqw;margin-top:2cqw" data-count="${timeN}">0</div>
-    <div class="hd sm a" style="--d:.5s;margin-top:1.4cqw">${hUnit(timeN)} <span class="o">${tr('with Claude', 's&nbsp;Claudem')}</span>.</div>
+    <div class="hd sm a" style="--d:.5s;margin-top:1.4cqw">${hUnit(timeN)} <span class="o">${tr('this year', 'za letošek')}</span>.</div>
     <div class="spacer"></div>
     <div class="stats" style="width:100%">
       ${stat({ icon: 'clock', label: hours >= 48 ? tr('Full days', 'Celé dny') : tr('Workdays', 'Pracovní dny'), v: hours >= 48 ? fmt(Math.round(hours / 24)) : fmt(Math.max(1, Math.round(hours / 8))), q: hours >= 48 ? tr('around the clock', 'nonstop, ve dne i v noci') : tr('8 hours each', 'po 8 hodinách'), d: 1.5 })}
-      ${T.claudeHours > hours * 1.15 ? stat({ icon: 'bolt', label: tr('Claude worked', 'Claude pracoval'), v: fmt(T.claudeHours) + ' h', q: tr('sessions ran side by side', 'víc relací souběžně'), qo: true, d: 1.65 }) : stat({ icon: 'chat', label: tr('Sessions', 'Relace'), v: fmt(T.sessions || T.chats), q: tr('opened this year', 'za letošek'), d: 1.65 })}
+      ${stat({ icon: 'chat', label: tr('Sessions', 'Relace'), v: fmt(T.sessions || T.chats), q: tr('opened this year', 'za letošek'), d: 1.65 })}
     </div>
   </div>` });
+
+// 6b. Your hours and Claude's hours
+if (T.claudeWorkHours) {
+  const you = T.activeHours, cl = T.claudeWorkHours, mx = Math.max(you, cl) || 1;
+  const perHour = Math.round(cl / Math.max(1, you) * 60);
+  add({ id: 'together', theme: 'cream', dur: 8500, energy: 3, html: () => `
+    <div class="content">
+      ${head({ eb: tr('the two of you', 'vy dva'), h: tr(`You <span class="o">${fmt(you)} h</span>, Claude <span class="o">${fmt(cl)} h</span>.`, `Ty <span class="o">${fmt(you)} h</span>, Claude <span class="o">${fmt(cl)} h</span>.`), sm: true,
+        lead: tr('You: your time working with Claude, reading and writing included. Claude: its work on your prompts, side-by-side sessions added up.', 'Ty: čas tvojí práce s Claudem, i čtení a psaní. Claude: jeho práce na tvých zadáních, souběžné relace se sčítají.') })}
+      <div class="card a mt3" style="--d:.6s;width:100%;padding:3.4cqw 5cqw;text-align:left">
+        <div class="barrow"><span class="lab">${tr('You', 'Ty')}</span><span class="track"><span class="fill" data-w="${you / mx * 100}"></span></span><span class="val">${fmt(you)} h</span></div>
+        <div class="barrow"><span class="lab">Claude</span><span class="track"><span class="fill o" data-w="${cl / mx * 100}"></span></span><span class="val">${fmt(cl)} h</span></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="stats">
+        ${stat({ icon: 'bolt', label: tr('Together', 'Dohromady'), v: fmt(you + cl) + ' h', q: tr('of work, yours and Claude\'s', 'práce, tvojí i Claudovy'), qo: true, d: 1.1 })}
+        ${stat({ icon: 'clock', label: tr('Per hour of yours', 'Na tvoji hodinu'), v: perHour >= 60 ? dec(cl / Math.max(1, you)) + ' h' : perHour + ' min', q: tr('of Claude\'s work', 'práce Clauda'), d: 1.25 })}
+              </div>
+    </div>` });
+}
+
+// 6c. What it was worth: your hours, how much faster Claude made you, your hourly rate
+if (T.activeHours) {
+  const CUR = CS ? 'Kč' : '$';
+  const money = n => CS ? `${fmt(n)}\u00a0Kč` : `$${fmt(n)}`;
+  const store = (k, v) => { try { v == null ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch {} };
+  const load = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); return v > 0 ? v : d; } catch { return d; } };
+  const MULTS = [1.5, 2, 3];
+  add({ id: 'earned', theme: 'cream', dur: 0, energy: 3, quiz: true, html: () => `
+    <div class="content">
+      ${head({ eb: tr('what it was worth', 'kolik to vyneslo'), h: tr('If Claude made you <span class="o" id="eMult">2×</span> faster, you earned extra', `Když tě Claude zrychlil <span class="o" id="eMult">2×</span>, ${g('vydělal sis', 'vydělala sis')} navíc`), sm: true })}
+      <div class="fog dotn a" id="eSum" style="--d:.4s;font-size:16cqw;margin-top:3cqw"></div>
+      <div class="lead a" id="eNote" style="--d:.6s;margin-top:2cqw"></div>
+      <div class="spacer"></div>
+      <div class="card a" style="--d:.9s;width:100%;padding:4cqw 5cqw;text-align:left;display:flex;flex-direction:column;gap:3.4cqw">
+        <div><div class="meta" style="margin-bottom:1.6cqw">${tr('Claude made me', 'Claude mě zrychlil')}</div>
+          <div class="chips">${MULTS.map(m => `<button class="chip" data-m="${m}">${dec(m)}×</button>`).join('')}</div></div>
+        <div class="rate"><div class="meta">${tr('My hourly rate', 'Moje hodinovka')}</div>
+          <div class="step"><button data-d="-1" aria-label="${tr('Lower', 'Méně')}">−</button><label class="fld"><input id="eRate" type="text" inputmode="numeric" autocomplete="off"><span class="cu">${CUR}/h</span></label><button data-d="1" aria-label="${tr('Higher', 'Více')}">+</button></div></div>
+      </div>
+      <div class="foot a" style="--d:1.2s">${tr('Your hours with Claude times your rate, for the work you would otherwise have needed extra time for. Set your own numbers, they stay in this browser.', `Tvoje hodiny s Claudem krát hodinovka, za práci, na kterou bys jinak ${g('potřeboval', 'potřebovala')} čas navíc. Čísla si nastav po svém, zůstanou jen v tomhle prohlížeči.`)}</div>
+    </div>`,
+    enter(el) {
+      let mult = load('cw-mult', 2), rate = load('cw-rate', D.rate || (CS ? 800 : 50));
+      const inp = el.querySelector('#eRate'); inp.value = rate;
+      const draw = () => {
+        const extraH = T.activeHours * (mult - 1), sum = Math.round(extraH * rate);
+        const sEl = el.querySelector('#eSum'), txt = money(sum); sEl.style.fontSize = Math.min(17, 150 / txt.length) + 'cqw'; sEl.innerHTML = dots(txt);
+        el.querySelector('#eMult').textContent = dec(mult) + '×';
+        el.querySelector('#eNote').innerHTML = tr(`${fmt(T.activeHours)} hours with Claude did the work of <b>${fmt(Math.round(T.activeHours * mult))} hours</b>. That is ${fmt(extraH)} hours at ${money(rate)} an hour.`, `${pl(T.activeHours, W_CS.hour, ['hour'])} s Claudem odvedlo práci za <b>${pl(Math.round(T.activeHours * mult), W_CS.hour, ['hour'])}</b>. To je ${pl(Math.round(extraH), W_CS.hour, ['hour'])} navíc po ${money(rate)}.`);
+        el.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.m === mult));
+      };
+      el.querySelectorAll('.chip').forEach(c => c.onclick = e => { e.stopPropagation(); mult = +c.dataset.m; store('cw-mult', mult); Music.tap(); draw(); });
+      const STEP = CS ? 100 : 5;
+      inp.oninput = () => { inp.value = inp.value.replace(/[^\d]/g, ''); const v = parseFloat(inp.value); if (v >= 0) { rate = v; store('cw-rate', v); draw(); } };
+      el.querySelectorAll('.step button').forEach(b => b.onclick = e => { e.stopPropagation(); rate = Math.max(0, Math.round(rate / STEP) * STEP + STEP * +b.dataset.d); inp.value = rate; store('cw-rate', rate); Music.tap(); draw(); });
+      inp.onclick = e => e.stopPropagation();
+      draw();
+    } });
+}
 
 // 7. Prompts and words
 {
@@ -640,7 +716,9 @@ if (topModel) {
   add({ id: 'model', theme: 'cream', dur: 9000, energy: 4, cue: 'impact', html: () => `
     <div class="content center">
       ${head({ eb: tr('your top model', 'tvůj model roku') })}
-      ${fog(topModel.name.split(' ').map(esc).join('<br>'), Math.min(25, bigSize(longest, 34)), .25, 'margin-top:1cqw')}
+      ${topModel.name.length <= 10
+        ? fog(esc(topModel.name).replace(' ', '&nbsp;'), Math.min(22, 150 / topModel.name.length), .25, 'margin-top:5cqw;line-height:1.05')
+        : fog(topModel.name.split(' ').map(esc).join('<br>'), Math.min(22, bigSize(longest, 34)), .25, 'margin-top:5cqw;line-height:1.02')}
       <div class="lead a" style="--d:.8s;margin-top:2cqw">${tr(`<b>${pct(topModel.share)}</b> of everything Claude did for you ran on ${esc(topModel.name)}.`, `<b>${pct(topModel.share)}</b> veškeré práce pro tebe běželo na ${esc(topModel.name)}.`)}</div>
       <div class="spacer"></div>
       ${all.length > 1 ? `<div class="card a" style="--d:1.3s;width:100%;padding:2.6cqw 5cqw;text-align:left">
@@ -652,6 +730,7 @@ if (topModel) {
 
 // 10. Top projects
 if ((D.projects || []).length > 1) {
+  D.projects.forEach(p => { if (p.name === '__misc__') p.name = tr('Odds and ends', 'Drobnosti mimo projekty'); });
   const [p1, ...rest] = D.projects;
   add({ id: 'projects', theme: 'violet', dur: 8500, energy: 3, html: () => `
     <div class="content">
@@ -688,7 +767,7 @@ if (CH && CH.conversations) {
     add({ id: 'skills', theme: 'cream', dur: 8500, energy: 3, html: () => `
       <div class="content">
         ${head({ eb: tr('on repeat', 'pořád dokola'), h: tr(`Your most-played <span class="o">${isSk ? 'skills' : 'commands'}</span>.`, `Nejhranější <span class="o">${isSk ? 'skilly' : 'příkazy'}</span>.`), sm: true })}
-        <div class="card list a mt3" style="--d:.5s">${list.slice(0, 5).map((s, i) => `<div class="li">${i ? `<span class="num">${i+1}</span>` : ai('repeat', 'sm hi')}<span class="t"><b>/${esc(nm(s.name))}</b><small>${i ? tr('played', 'spuštění') : tr('your song of the year', 'tvoje píseň roku')}</small></span><span class="r">${fmt(s.count)}×</span></div>`).join('')}</div>
+        <div class="card list a mt3" style="--d:.5s">${list.slice(0, 5).map((s, i) => `<div class="li">${i ? `<span class="num">${i+1}</span>` : ai('repeat', 'sm hi')}<span class="t"><b>/${esc(nm(s.name))}</b><small>${i ? tr('uses', 'použití') : tr('your song of the year', 'tvoje píseň roku')}</small></span><span class="r">${fmt(s.count)}×</span></div>`).join('')}</div>
         <div class="spacer"></div>
         <div class="script center a" style="--d:1.6s">/${esc(nm(list[0].name))} ${tr('on repeat.', 'pořád dokola.')}</div>
       </div>` });
@@ -711,7 +790,10 @@ if ((D.tools || []).length) {
 
 // 13. Use cases ("genres")
 if ((D.useCases || []).length) {
-  const uc = D.useCases.filter(u => u.name !== 'Everything else').slice(0, 6);
+  /* podíly vždy dají dohromady 100 %: pět největších žánrů a zbytek jako „Ostatní“ */
+  const named = D.useCases.filter(u => u.name !== 'Everything else'), namedTot = named.reduce((a, u) => a + u.share, 0) || 1;
+  const norm = named.map(u => ({ ...u, share: u.share / namedTot }));
+  const uc = norm.length > 6 ? [...norm.slice(0, 5), { name: '__other__', share: norm.slice(5).reduce((a, u) => a + u.share, 0) }] : norm;
   const top1 = uc[0] || D.useCases[0];
   const cols = ['var(--g-web)','var(--g-graf)','var(--g-ai)','var(--g-mkt)','var(--g-int)','rgba(255,255,255,.85)'];
   const fg = ['#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF','#FFFFFF','#0B0B0C'];
@@ -727,7 +809,7 @@ if ((D.useCases || []).length) {
     if (ok) break; }
   add({ id: 'usecases', theme: 'cream', dur: 8500, energy: 3, html: () => `
     <div class="content center">
-      ${head({ eb: tr('your genres', 'tvoje žánry'), h: tr(`Your top genre was <span class="o">${esc(genre(top1.name))}</span>.`, `Hlavní žánr: <span class="o">${esc(genre(top1.name))}</span>.`), sm: true, lead: tr(`You used Claude for ${plural(D.useCases.length, 'kind')} of work.`, `Claude ti letos pomáhal s&nbsp;${D.useCases.length}&nbsp;${D.useCases.length === 1 ? 'druhem' : 'druhy'} práce.`) })}
+      ${head({ eb: tr('your genres', 'tvoje žánry'), h: tr(`Your top genre was <span class="o">${esc(genre(top1.name))}</span>.`, `Hlavní žánr: <span class="o">${esc(genre(top1.name))}</span>.`), sm: true, lead: tr(`You used Claude for ${plural(named.length, 'kind')} of work.`, `Claude ti letos pomáhal s&nbsp;${named.length}&nbsp;${named.length === 1 ? 'druhem' : 'druhy'} práce.`) })}
       <div class="spacer"></div>
       <div style="position:relative;width:${W}cqw;height:${H}cqw">${circles.map(c => `<div class="pop" style="--d:${.6 + c.i*.15}s;position:absolute;left:${c.x - c.r}cqw;top:${c.y - c.r}cqw;width:${2*c.r}cqw;height:${2*c.r}cqw;border-radius:50%;background:${cols[c.i]};color:${fg[c.i]};display:grid;place-items:center;text-align:center;padding:1.8cqw;${c.i >= 5 ? 'border:1px solid #fff;box-shadow:var(--shadow-soft)' : 'box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3cqw 7cqw -4cqw rgba(11,11,12,.45)'}"><div><div class="dotn" style="font-weight:300;letter-spacing:-.04em;font-size:${Math.max(3, c.r/3)}cqw;line-height:1">${pct(c.u.share)}</div><div style="font-weight:400;font-size:${Math.max(2.2, Math.min(c.r/7, 3.4))}cqw;line-height:1.15;margin-top:.8cqw;opacity:.85;hyphens:auto;overflow-wrap:anywhere">${esc(genre(c.u.name))}</div></div></div>`).join('')}</div>
       <div class="spacer"></div>
@@ -773,15 +855,21 @@ if (D.biggestDay) {
   const b = D.biggestDay, ls = D.longestSession;
   const lsTxt = ls && ls.minutes >= 30 ? (ls.minutes >= 120 ? `${Math.floor(ls.minutes/60)} h ${ls.minutes % 60} min` : `${ls.minutes} min`) : null;
   const dn = DAYS[dt(b.date).getDay()];
+  const avgDay = T.activeDays ? T.prompts / T.activeDays : 0;
+  /* vždy sudý počet karet (2 nebo 4), ať žádná nevisí sama */
+  const bigCards = [
+    { icon: 'chat', label: tr('Prompts', 'Prompty'), count: b.prompts, q: tr('in one day', 'za jediný den'), qo: true },
+    b.sessions ? { icon: 'layers', label: tr('Sessions', 'Relace'), v: fmt(b.sessions), q: tr('opened', 'otevřené') } : null,
+    b.claudeHours ? { icon: 'bolt', label: tr('Claude work', 'Práce Clauda'), v: dec(b.claudeHours) + ' h', q: b.hours && b.claudeHours > b.hours * 1.2 ? tr('in ' + b.hours + ' real hours', 'za ' + dec(b.hours) + ' skutečných hodin') : tr('in one day', 'za jediný den') } : null,
+    avgDay && b.prompts > avgDay * 1.3 ? { icon: 'trend', label: tr('vs. average', 'Oproti průměru'), v: dec(b.prompts / avgDay) + '×', q: tr(`usual day: ${Math.round(avgDay)} prompts`, `běžně ${pl(Math.round(avgDay), W_CS.prompt || ['prompt','prompty','promptů'], ['prompt'])}`) } : null,
+    lsTxt ? { icon: 'clock', label: tr('Longest session', 'Nejdelší relace'), v: lsTxt, q: ls.project ? tr('in ', 'v projektu ') + esc(ls.project) : '' } : null,
+    { icon: 'calendar', label: tr('Day', 'Den'), v: DAY3[dt(b.date).getDay()], q: dateLong(b.date) },
+  ].filter(Boolean);
+  bigCards.length = bigCards.length >= 4 ? 4 : 2;
   add({ id: 'bigday', theme: 'cream', dur: 8500, energy: 3, html: () => `
     <div class="content">
       ${head({ eb: tr('your biggest day', 'tvůj největší den'), h: tr(`${dateLong(b.date)} was <span class="o">a big one</span>.`, `${dateLong(b.date)} byl <span class="o">velký den</span>.`), sm: true, lead: tr(`A ${dn} you'll remember.`, `${cap(dn)} na zapamatování.`) })}
-      <div class="stats mt3">
-        ${stat({ icon: 'chat', label: tr('Prompts', 'Prompty'), count: b.prompts, q: tr('in one day', 'za jediný den'), qo: true, d: .7 })}
-        ${b.sessions ? stat({ icon: 'layers', label: tr('Sessions', 'Relace'), v: fmt(b.sessions), q: tr('opened', 'otevřené'), d: .85 }) : stat({ icon: 'calendar', label: tr('Day', 'Den'), v: DAY3[dt(b.date).getDay()], q: dateLong(b.date), d: .85 })}
-        ${b.claudeHours ? stat({ icon: 'bolt', label: tr('Claude work', 'Práce Clauda'), v: dec(b.claudeHours) + ' h', q: b.hours && b.claudeHours > b.hours * 1.2 ? tr('in ' + b.hours + ' real hours', 'za ' + dec(b.hours) + ' skutečných hodin') : tr('in one day', 'za jediný den'), d: 1 }) : ''}
-        ${lsTxt ? stat({ icon: 'clock', label: tr('Longest session', 'Nejdelší relace'), v: lsTxt, q: ls.project ? tr('in ', 'v projektu ') + esc(ls.project) : '', d: 1.15 }) : ''}
-      </div>
+      <div class="stats mt3">${bigCards.map((c, i) => stat({ ...c, d: .7 + i * .15 })).join('')}</div>
     </div>` });
 }
 
@@ -923,20 +1011,20 @@ const Card = (() => {
     x.fillStyle = th.fg; const ts = fitF('Claude Wrapped', 940, 156, 90); x.font = F(300, ts); x.fillText('Claude Wrapped', 64, 300 + ts * 1.02);
     { const pre = CS ? (firstName ? `${firstName}, rok ` : 'Můj rok ') : (firstName ? `${firstName}'s year ` : 'My year '); const yr = `${YEAR}.`;
       let s2 = ts; x.font = F(300, s2); while (s2 > 70 && x.measureText(pre + yr).width > 940) { s2 -= 2; x.font = F(300, s2); }
-      const y2 = 300 + ts * 1.02 + s2 * 1.0; x.fillStyle = th.grey3; x.fillText(pre, 64, y2); const pw = x.measureText(pre).width, yw2 = x.measureText(yr).width;
+      const y2 = 300 + ts * 1.02 + ts * .26 + s2 * .8; x.fillStyle = th.grey3; x.fillText(pre, 64, y2); const pw = x.measureText(pre).width, yw2 = x.measureText(yr).width;
       if (th.grad) x.fillStyle = '#FFFFFF'; else { const g = x.createLinearGradient(64 + pw, 0, 64 + pw + yw2, 0); g.addColorStop(0, th.dark ? '#FFB27A' : '#FF7021'); g.addColorStop(1, '#FF3D6E'); x.fillStyle = g; } x.fillText(yr, 64 + pw, y2); }
     // osobnost = widget
     const p = D.personality || {};
-    card(70, 690, 940, 240);
-    gradDot(166, 810, 64, IC.spark);
-    x.fillStyle = th.grey; x.font = MONO(21); x.fillText(tr('MY CLAUDE PERSONALITY', 'MOJE CLAUDE OSOBNOST'), 262, 776);
-    x.fillStyle = th.fg; const ps = fitF(p.name || 'The Builder', 600, 74, 40); x.font = F(300, ps); x.fillText(p.name || 'The Builder', 258, 776 + ps * .98 + 6);
-    x.fillStyle = th.ac; x.font = F(400, 30); x.fillText(ell((p.legend || []).map(l => l.word).join(' · ') || (p.tagline || ''), 640), 262, 892);
-    go(950, 750, 30);
+    card(70, 650, 940, 250);
+    gradDot(166, 775, 64, IC.spark);
+    x.fillStyle = th.grey; x.font = MONO(21); x.fillText(tr('MY CLAUDE PERSONALITY', 'MOJE CLAUDE OSOBNOST'), 262, 722);
+    x.fillStyle = th.fg; const ps = fitF(p.name || 'The Builder', 600, 74, 40); x.font = F(300, ps); x.fillText(p.name || 'The Builder', 258, 722 + ps * .98 + 8);
+    x.fillStyle = th.ac; x.font = F(400, 30); x.fillText(ell((p.legend || []).map(l => l.word).join(' · ') || (p.tagline || ''), 640), 262, 722 + ps * .98 + 8 + 50);
+    go(950, 712, 30);
     // dva seznamy
     const nm = s => s.replace(/^anthropic-skills:/, '');
-    const listCard = (X, title, items) => { card(X, 960, 455, 330); x.fillStyle = th.grey; x.font = MONO(21); x.fillText(title, X + 40, 1022);
-      items.slice(0, 3).forEach((it, i) => { const y = 1062 + i * 74; if (i) { x.fillStyle = th.line; x.fillRect(X + 40, y - 8, 375, 2); }
+    const listCard = (X, title, items) => { card(X, 930, 455, 330); x.fillStyle = th.grey; x.font = MONO(21); x.fillText(title, X + 40, 992);
+      items.slice(0, 3).forEach((it, i) => { const y = 1032 + i * 74; if (i) { x.fillStyle = th.line; x.fillRect(X + 40, y - 8, 375, 2); }
         x.fillStyle = i ? th.grey3 : th.ac; x.font = MONO(24); x.fillText(String(i + 1).padStart(2, '0'), X + 40, y + 46);
         x.fillStyle = th.fg; x.font = F(400, 34); x.fillText(ell(it, 290), X + 112, y + 47); }); };
     const genres = (D.useCases || []).filter(u => u.name !== 'Everything else').map(u => u.name);
@@ -946,10 +1034,10 @@ const Card = (() => {
     else if (CH) listCard(555, tr('IN THE CLAUDE APP', 'V APLIKACI CLAUDE'), [plural(CH.conversations, 'chat'), plural(CH.artifacts, 'artifact'), plural(CH.projects, 'project')]);
     // statistiky = widgety s tečkovými čísly
     const stats = [[IC.clock, useMin ? tr('Minutes with Claude', 'Minut s Claudem') : tr('Hours with Claude', 'Hodin s Claudem'), fmt(timeN)], [IC.chat, tr('Prompts sent', 'Odeslaných promptů'), fmt(T.prompts)], [IC.calendar, tr('Days active', 'Aktivních dní'), fmt(T.activeDays)],
-      D.value?.topPct != null ? [IC.trophy, tr('Claude Code users', 'Uživatelů Claude Code'), `Top ${dec(D.value.topPct)}${CS ? ' %' : '%'}`] : T.tokens ? [IC.coins, tr('Tokens', 'Tokeny'), short(T.tokens)] : [IC.layers, CH ? tr('Chats', 'Chaty') : tr('Sessions', 'Relace'), fmt(T.chats || T.sessions)]];
-    stats.forEach(([ico, l, v], i) => { const sx = 70 + (i % 2) * 485, sy = 1320 + Math.floor(i / 2) * 210; card(sx, sy, 455, 192, 48);
+      D.value?.topPct != null ? [IC.trophy, tr('Top of Claude Code users', 'Patříš mezi top'), `${dec(D.value.topPct)}${CS ? ' %' : '%'}`] : T.tokens ? [IC.coins, tr('Tokens', 'Tokeny'), short(T.tokens)] : [IC.layers, CH ? tr('Chats', 'Chaty') : tr('Sessions', 'Relace'), fmt(T.chats || T.sessions)]];
+    stats.forEach(([ico, l, v], i) => { const sx = 70 + (i % 2) * 485, sy = 1290 + Math.floor(i / 2) * 236; card(sx, sy, 455, 214, 48);
       ring(sx + 66, sy + 64, 32, ico); x.fillStyle = th.fg; x.font = F(400, 28); x.fillText(ell(l, 300), sx + 116, sy + 74);
-      let em = 96; while (em > 40 && dots(v, 0, 0, em, '', true) > 380) em -= 4; dots(v, sx + 36, sy + 164, em, th.fg); });
+      let em = 84; while (em > 40 && dots(v, 0, 0, em, '', true) > 380) em -= 4; dots(v, sx + 40, sy + 184, em, th.fg); });
     // hlavní žánr + patička
     const gg = (D.useCases || []).find(u => u.name !== 'Everything else');
     eyebrow(72, 1798, tr('Top genre', 'Hlavní žánr'), 21);
@@ -1039,7 +1127,7 @@ const Player = (() => {
   let downAt = null;
   const release = () => { if (held) { held = false; stage.classList.toggle('paused', paused); if (!paused) Music.resume(); return true; } return false; };
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button') || !started) { downAt = null; return; }
+    if (e.target.closest('button, input, label') || !started) { downAt = null; return; }
     downAt = { x: e.clientX }; held = false; clearTimeout(holdTimer);
     holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); Music.suspend(); }, 260);
   });
@@ -1055,6 +1143,7 @@ const Player = (() => {
   $('#btnPause').onclick = e => { e.stopPropagation(); setPaused(!paused); };
   $('#btnSound').onclick = e => { e.stopPropagation(); Music.toggle(); updateSound(); };
   document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input')) return; // typing a rate doesn't flip slides
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); started ? next() : begin(); }
     if (e.key === 'ArrowLeft') started && prev();
     if (e.key === 'p') setPaused(!paused);
@@ -1067,6 +1156,8 @@ const Player = (() => {
   document.querySelectorAll('#langSwitch button').forEach(b => b.onclick = e => { e.stopPropagation(); if (b.dataset.l === LANG) return; try { localStorage.setItem('cw-lang', b.dataset.l); } catch {} const u = new URL(location.href); u.searchParams.set('lang', b.dataset.l); u.hash = ''; location.replace(u.href); });
   { const cs = document.getElementById('coverSound'); if (cs) cs.onclick = e => { e.stopPropagation(); begin(); }; }
   raf = requestAnimationFrame(loop);
+  /* #7 v adrese otevře rovnou sedmý slajd (kontrola rozložení) */
+  { const h = parseInt(location.hash.slice(1), 10); if (h > 0 && h < S.length) { begin(); show(h); paused = true; Music.suspend(); } }
   return { go: i => { if (!started) begin(); show(i); }, resumeAfter: ms => { waitUntil = performance.now() + ms; }, get idx() { return idx; }, count: S.length };
 })();
 </script>

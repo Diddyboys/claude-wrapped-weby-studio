@@ -3,9 +3,10 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GAP_CAP_MS, categorize, dayKey, inc, wordCount, newAgg, scorePrompt, scoreReply } from './common.mjs';
+import os from 'node:os';
+import { GAP_CAP_MS, THINK_CAP_MS, inputMs, promptParts, categorize, dayKey, inc, wordCount, newAgg, scorePrompt, scoreReply } from './common.mjs';
 
-const { files, year } = workerData;
+const { files, year, hist = {} } = workerData;
 
 const LANGS = {
   ts: 'TypeScript', tsx: 'TypeScript', js: 'JavaScript', jsx: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript',
@@ -26,11 +27,20 @@ const BUILTIN_SLASH = new Set(['/clear', '/compact', '/model', '/config', '/help
   '/stats', '/insights', '/goal', '/loop', '/sandbox', '/btw', '/copy', '/skills', '/remote-control', '/install-github-app']);
 
 const A = newAgg();
+A.skills ||= {};
+
+// Skill names as people know them: no plugin prefix, the two Chrome skills counted as one.
+const SKILL_ALIAS = { 'claude-in-chrome': 'chrome-browser' };
+const skillName = n => { const b = String(n).replace(/^\//, '').split(':').pop().trim(); return SKILL_ALIAS[b] || b; };
+// A connector whose tools are only used the way its skill teaches counts as that skill.
+const MCP_SKILL = { 'claude-in-chrome': 'chrome-browser', 'Claude_Browser': 'built-in-browser', 'computer-use': 'computer-use' };
+const SKILL_PATH = /[\\/]skills[\\/](?:synced[\\/][^\\/]+[\\/])?([A-Za-z0-9][\w.-]*)[\\/]/;
 const YEAR_START = new Date(year, 0, 1).getTime();
 const minuteMap = new Uint8Array(367 * 1440); // wall-clock minutes with any session active
-const markMinutes = (from, to) => {
+// Bit 1: the person reading and writing; bit 2: Claude working on their prompt.
+const markMinutes = (from, to, bit = 2) => {
   let a = Math.max(0, Math.floor((from - YEAR_START) / 60000)), b = Math.min(minuteMap.length - 1, Math.floor((to - YEAR_START) / 60000));
-  for (let i = a; i <= b; i++) minuteMap[i] = 1;
+  for (let i = a; i <= b; i++) minuteMap[i] |= bit;
 };
 const seenMsgIds = new Set();
 const seenPrompts = new Set();
@@ -43,6 +53,21 @@ function projectName(cwd) {
   // Worktrees live under <repo>/.claude/worktrees/<name>; credit the repo.
   const root = cwd.split(/[\\/]\.claude[\\/]worktrees[\\/]/)[0];
   return path.basename(root).replace(/[-_][0-9a-f]{6,}$/i, '') || null;
+}
+
+// Where a touched file lives, as up to two folder levels under the session's folder (or under home,
+// with iCloud Drive's long prefix removed). Lets a session started in a parent folder be credited to the real project.
+const HOME = os.homedir();
+const ICLOUD = path.join(HOME, 'Library', 'Mobile Documents', 'com~apple~CloudDocs');
+function dirKey(fp, cwd) {
+  if (typeof fp !== 'string' || !path.isAbsolute(fp)) return null;
+  // One canonical root per file (iCloud Drive, else home, else the session folder), so the same folder
+  // always gets the same key whichever folder the session was started in.
+  const base = fp.startsWith(ICLOUD + path.sep) ? ICLOUD : fp.startsWith(HOME + path.sep) ? HOME : cwd && (fp + path.sep).startsWith(cwd + path.sep) ? cwd : null;
+  if (!base) return null;
+  const segs = path.relative(base, path.dirname(fp)).split(path.sep).filter(Boolean);
+  if (segs[0] && segs[0].startsWith('.')) return null; // tool folders like .claude
+  return [base, ...segs.slice(0, 3)].join('\u0000');
 }
 
 function humanText(content) {
@@ -73,22 +98,44 @@ function processFile(file) {
   const S = {
     id: sessionId, project, cwd: null, start: 0, end: 0, activeMs: 0, prompts: 0, msgs: 0, tokens: 0,
     entry: null, text: '', textPrompts: 0, last: 0, days: new Set(), firstDay: null,
+    skillsUsed: new Set(), skillsIndirect: new Set(),
+    ranges: [], dirs: {},
   };
 
-  const touch = (ts, kind) => {
+  let typingMs = 60000;
+  const touch = (ts, kind, typing) => {
+    if (typing) typingMs = typing;
     if (!ts) return;
     const d = new Date(ts);
     if (d.getFullYear() !== year) return false;
     if (!S.start || ts < S.start) S.start = ts;
     if (ts > S.end) S.end = ts;
-    if (S.last && ts > S.last) {
-      const gap = ts - S.last;
-      const add = Math.min(gap, GAP_CAP_MS);
-      S.activeMs += add;
-      if (!isSub) { day(dayKey(d)).minutes += add / 60000; markMinutes(ts - add, ts); }
+    // Time counts only while answering the person: from a prompt they typed until Claude is done,
+    // at most TURN_CAP_MS per prompt, plus a minute to type it. Work Claude started on its own
+    // (task notifications, scheduled wake-ups, watchers) and idle stretches don't count.
+    let add = 0;
+    if (kind === 'human') {
+      // Reading the last answer and writing this prompt: the whole gap if it was short, else only typing time.
+      const gap = S.last && ts > S.last ? ts - S.last : Infinity;
+      // A long prompt with pictures can take longer than the usual pause; then the pause counts up to that.
+      add = S.turn !== undefined && gap <= Math.max(THINK_CAP_MS, typingMs) ? gap : Math.min(gap, typingMs);
+      S.turn = ts; A.humanTurns++;
+    }
+    else if (kind === 'auto') S.turn = 0;
+    else if (S.turn && S.last && ts > S.last) { add = Math.min(ts - S.last, GAP_CAP_MS); if (!isSub) A.claudeTurnMs += add; }
+    // Subagents are Claude working too, side by side with the main session.
+    else if (isSub && S.last && ts > S.last) A.subagentMs += Math.min(ts - S.last, GAP_CAP_MS);
+    if (add > 0) {
+      S.activeMs += add; if (!isSub && S.turn) A.humanTurnMs += add;
+      if (!isSub) {
+        day(dayKey(d)).minutes += add / 60000; markMinutes(ts - add, ts, kind === 'human' ? 1 : 2);
+        // Wall-clock stretches of this session, so a project's time can be counted without double-counting parallel sessions.
+        const a = Math.floor((ts - add) / 60000), b = Math.floor(ts / 60000), r = S.ranges.at(-1);
+        if (r && a <= r[1] + 1) r[1] = Math.max(r[1], b); else S.ranges.push([a, b]);
+      }
     }
     if (ts > S.last) S.last = ts;
-    if (!isSub && kind) S.days.add(dayKey(d));
+    if (!isSub && (kind === 'human' || kind === 'msg')) S.days.add(dayKey(d));
     return true;
   };
 
@@ -115,6 +162,9 @@ function processFile(file) {
     if (carry && carry.length) handleLine(carry, S, isSub, touch);
   } finally { fs.closeSync(fd); }
 
+  // Indirect skill use (its connector, its files or scripts) counts once per session,
+  // unless the skill was already invoked by name in that session.
+  for (const k of S.skillsIndirect) if (!S.skillsUsed.has(k)) inc(A.skills, k);
   if (isSub || !S.start) return;
   // Session summary
   const sd = new Date(S.start);
@@ -123,7 +173,7 @@ function processFile(file) {
   A.sessions.push({
     project: projectName(S.cwd) || S.project, cwd: S.cwd, start: S.start, end: S.end,
     activeMin: Math.round(S.activeMs / 60000), prompts: S.prompts, msgs: S.msgs, tokens: S.tokens,
-    entry: S.entry, cat, weekday: sd.getDay(),
+    entry: S.entry, cat, weekday: sd.getDay(), ranges: S.ranges, dirs: S.dirs,
   });
 }
 
@@ -150,8 +200,11 @@ function handleLine(line, S, isSub, touch) {
   if (!ts) return;
   if (!S.cwd && o.cwd) S.cwd = o.cwd;
   if (!S.entry && o.entrypoint) { S.entry = o.entrypoint; }
-  const ok = touch(ts, o.type === 'user' ? 'prompt' : 'msg');
-  if (!ok) return;
+  if (new Date(ts).getFullYear() !== year) return;
+  if (o.type === 'assistant') touch(ts, 'msg');
+  // A user line is timed once it is known whether the person typed it (below).
+  let timed = false;
+  const time = kind => { if (!timed) { timed = true; touch(ts, kind); } };
   const d = new Date(ts);
   const dk = dayKey(d);
   if (o.version && !isSub) A.versions[o.version] = 1;
@@ -186,10 +239,16 @@ function handleLine(line, S, isSub, touch) {
         const inp = b.input || {};
         if (name.startsWith('mcp__')) {
           const server = name.split('__')[1] || 'mcp';
+          const viaSkill = MCP_SKILL[server] || (/^remote-devices$/.test(server) && /computer/.test(name) ? 'computer-use' : null);
+          if (viaSkill) S.skillsIndirect.add(viaSkill);
           inc(A.mcp, server);
           inc(A.tools, 'MCP');
         } else inc(A.tools, name);
-        if (name === 'Skill' && inp.skill) inc(A.skills, String(inp.skill).replace(/^\//, ''));
+        if (name === 'Skill' && inp.skill) { const k = skillName(inp.skill); inc(A.skills, k); S.skillsUsed.add(k); }
+        else for (const v of [inp.file_path, inp.path, inp.command, inp.pattern]) {
+          const m = typeof v === 'string' && v.match(SKILL_PATH);
+          if (m && m[1] !== 'synced') S.skillsIndirect.add(skillName(m[1]));
+        }
         if ((name === 'Task' || name === 'Agent')) { A.subagentsSpawned++; inc(A.agentTypes, inp.subagent_type || 'general-purpose'); }
         if (name === 'WebFetch') A.webFetches++;
         if (name === 'WebSearch') A.webSearches++;
@@ -205,6 +264,7 @@ function handleLine(line, S, isSub, touch) {
           const lang = LANGS[ext];
           if (lang) inc(A.langs, lang, name === 'Read' ? 1 : 3);
           if (name !== 'Read' && fileSet.size < 200000) fileSet.add(fp);
+          if (!isSub) { const dk2 = dirKey(fp, S.cwd); if (dk2) S.dirs[dk2] = (S.dirs[dk2] || 0) + (name === 'Read' ? 1 : 3); }
         }
         if (name === 'Write' && typeof inp.content === 'string') A.linesWritten += inp.content.split('\n').length;
         if (name === 'Edit' && typeof inp.new_string === 'string') A.linesWritten += inp.new_string.split('\n').length;
@@ -214,16 +274,16 @@ function handleLine(line, S, isSub, touch) {
   }
 
   // user
-  if (isSub || o.isMeta || o.isCompactSummary || o.isVisibleInTranscriptOnly) return;
+  if (isSub || o.isMeta || o.isCompactSummary || o.isVisibleInTranscriptOnly) return time(null);
   const text = humanText(o.message?.content);
-  if (text == null) return;
+  if (text == null) return time(null);
   const t = text.trim();
-  if (!t) return;
-  if (t.startsWith('[Request interrupted by user')) { A.interrupts++; return; }
-  if (t.startsWith('<local-command') || t.startsWith('Caveat:') || t.startsWith('<task-notification') ||
-      t.startsWith('<bash-') || t.startsWith('<user-memory') || t.startsWith('This session is being continued')) return;
+  if (!t) return time(null);
+  if (t.startsWith('[Request interrupted by user')) { A.interrupts++; return time(null); }
+  if (t.startsWith('<task-notification') || t.startsWith('<<autonomous') || t.startsWith('This session is being continued')) return time('auto');
+  if (t.startsWith('<local-command') || t.startsWith('Caveat:') || t.startsWith('<bash-') || t.startsWith('<user-memory')) return time(null);
   const pid = o.promptId || o.uuid;
-  if (pid && seenPrompts.has(pid + ':' + t.length)) return;
+  if (pid && seenPrompts.has(pid + ':' + t.length)) return time(null);
   if (pid) seenPrompts.add(pid + ':' + t.length);
 
   let prompt = t;
@@ -231,11 +291,18 @@ function handleLine(line, S, isSub, touch) {
   if (cmd) {
     const name = cmd[1].startsWith('/') ? cmd[1] : '/' + cmd[1];
     A.slashPrompts++;
-    if (!BUILTIN_SLASH.has(name)) inc(A.slash, name.slice(1));
+    if (!BUILTIN_SLASH.has(name)) { inc(A.slash, name.slice(1)); const k = skillName(name); inc(A.skills, k); S.skillsUsed.add(k); }
     const args = t.match(/<command-args>([\s\S]*?)<\/command-args>/);
     prompt = args ? args[1].trim() : '';
     if (!prompt) prompt = name;
-  } else if (t.startsWith('<')) return; // other system wrappers
+  } else if (t.startsWith('<')) return time('auto'); // other system wrappers
+  // How the prompt was made: from history.jsonl when it has the line (it marks pictures and pastes),
+  // else from the message itself.
+  const hs = hist[S.id]; let parts = null;
+  if (hs) { let best = null; for (const h of hs) { const dt = Math.abs(h[0] - ts); if (dt < 15000 && (!best || dt < best.dt)) best = { dt, h }; } if (best) parts = { typed: best.h[1], images: best.h[2], pastes: best.h[3] }; }
+  if (!parts) parts = { typed: prompt.length, images: (Array.isArray(o.message?.content) ? o.message.content : []).filter(b => b && b.type === 'image').length, pastes: 0 };
+  const inMs = inputMs(parts); A.inputMs += inMs;
+  if (!timed) { timed = true; touch(ts, 'human', inMs); }
 
   A.prompts++; S.prompts++;
   day(dk).prompts++;

@@ -76,7 +76,10 @@ export function loadChatExport(input) {
     return { conversations: parse(z.read(cn), 'conversations.json'), projects: pn ? parse(z.read(pn), 'projects.json') : null };
   }
   const pj = path.join(path.dirname(p), 'projects.json');
-  return { conversations: parse(fs.readFileSync(p), path.basename(p)), projects: fs.existsSync(pj) ? parse(fs.readFileSync(pj), 'projects.json') : null };
+  const obj = parse(fs.readFileSync(p), path.basename(p));
+  // assets/fetch-chats.js saves { conversations, projects } in one file.
+  if (obj && !Array.isArray(obj) && Array.isArray(obj.conversations)) return { conversations: obj.conversations, projects: Array.isArray(obj.projects) ? obj.projects : null };
+  return { conversations: obj, projects: fs.existsSync(pj) ? parse(fs.readFileSync(pj), 'projects.json') : null };
 }
 
 // The export's message text has appeared both as a top-level "text" field and as content[] blocks.

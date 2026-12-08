@@ -1,6 +1,18 @@
 // Claude Wrapped: helpers shared by the Claude Code scanner and the claude.ai chat export reader.
 
 export const GAP_CAP_MS = 10 * 60 * 1000; // idle gaps longer than this do not count as active time
+// Time to put a prompt together: typing what was typed (about 200 characters a minute), taking and
+// attaching each picture (about 20 s), pasting (a few seconds). Pasted text isn't typing.
+export function inputMs({ typed = 0, images = 0, pastes = 0 }) {
+  return Math.max(10000, Math.min(15 * 60000, typed / 200 * 60000 + images * 20000 + pastes * 5000));
+}
+// What a history.jsonl line says about how a prompt was made: [Image #1] and [Pasted text #2 +40 lines] are placeholders.
+export function promptParts(display) {
+  const d = String(display || '');
+  return { typed: d.replace(/\[(?:Image|Pasted text)[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().length,
+    images: (d.match(/\[Image #/g) || []).length, pastes: (d.match(/\[Pasted text #/g) || []).length };
+}
+export const THINK_CAP_MS = 5 * 60 * 1000; // a shorter pause before a prompt is reading and writing; a longer one is time away
 
 // Use-case "genres", scored from the first prompts of each session or chat.
 export const CATEGORIES = [
@@ -46,7 +58,7 @@ export function newAgg() {
     hours: new Array(24).fill(0), weekdays: new Array(7).fill(0),
     days: {},                 // YYYY-MM-DD -> { prompts, msgs, minutes, tokens, sessions }
     sessions: [],
-    prompts: 0, promptWords: 0, slashPrompts: 0,
+    prompts: 0, promptWords: 0, slashPrompts: 0, humanTurns: 0, humanTurnMs: 0, claudeTurnMs: 0, inputMs: 0, subagentMs: 0, extraClaudeMs: 0,
     please: 0, thanks: 0, sorry: 0, swears: 0, pushback: 0, allCaps: 0, questions: 0, wow: 0,
     interrupts: 0, absolutelyRight: 0, greatQuestion: 0, claudeWords: 0, assistantTurns: 0,
     gitCommits: 0, gitPushes: 0, webSearches: 0, webFetches: 0, subagentsSpawned: 0, todoUpdates: 0,
